@@ -1,0 +1,1 @@
+Static practice: lobby, pointer lock, ADS, ammo and exit passed

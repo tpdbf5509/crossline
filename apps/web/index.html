@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>CROSSLINE · 스카이 캠퍼스</title>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <canvas id="world"></canvas>
+    <section id="lobby">
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 64 50">
+            <path fill="#ffda22" d="M0 24 19 3h17L16 24l12 13-10 11zM24 48 45 25l-9-10L47 3l17 22-21 23z" />
+            <path fill="white" d="M22 24 32 14l9 10-10 11z" /></svg
+          ><b>CROSS<span>LINE</span></b>
+        </div>
+        <nav>
+          <button id="play" class="active">플레이</button><button id="loadout">무기고</button
+          ><button id="practice">사격장</button>
+        </nav>
+        <div class="tools">
+          <button id="account" hidden>계정</button
+          ><button id="profile">
+            <svg class="portrait" viewBox="0 0 48 48">
+              <rect width="48" height="48" rx="5" fill="#2b8efa" />
+              <path fill="white" d="M10 25Q4 -4 14 4L22 19H26L36 3Q44 0 37 23Q53 45 25 46Q-4 45 10 25" />
+              <path d="M7 24Q23 19 40 24" stroke="#1c2462" stroke-width="6" />
+              <path d="M16 31v4m14-4v4m-9 3h4" stroke="#17203c" stroke-width="3" /></svg
+            ><span><small>GUEST</small><strong id="name"></strong></span><i data-icon="edit"></i></button
+          ><button id="sound" aria-label="음소거" data-icon="volume"></button
+          ><button id="options" aria-label="설정" data-icon="settings"></button>
+        </div>
+      </header>
+      <main id="playlist">
+        <div class="rule">
+          <span class="badge" id="size">5 VS 5</span><span class="sub" id="english">TEAM DEATHMATCH</span>
+        </div>
+        <button class="headline" id="mode">
+          <h1>팀 데스매치</h1>
+          <i data-icon="down"></i>
+        </button>
+        <button id="map">
+          <i data-icon="pin"></i><strong id="place">스카이 캠퍼스</strong><span></span
+          ><i id="sun" data-icon="sun"></i><b id="weather">맑은 낮</b
+          ><i class="edit-arena" data-icon="down"></i>
+        </button>
+        <div class="actions">
+          <button id="quick" class="primary">
+            <i data-icon="play"></i>빠른 매칭<b data-icon="arrows"></b>
+          </button>
+          <div class="split">
+            <button id="create"><i data-icon="plus"></i>방 만들기</button
+            ><button id="join"><i data-icon="enter"></i>방 참가</button>
+          </div>
+        </div>
+      </main>
+      <main hidden id="locker">
+        <div class="rule"><span class="badge">LOADOUT</span><span class="sub" id="weapon-id"></span></div>
+        <h1 id="weapon-name"></h1>
+        <p id="weapon-stats"></p>
+        <div id="weapon-grid"></div>
+        <button class="primary" id="equip">장착하기</button>
+      </main>
+      <div id="hero-controls">
+        <button data-icon="left" aria-label="이전 캐릭터" id="prev"></button><span id="character"></span
+        ><button data-icon="right" aria-label="다음 캐릭터" id="next"></button>
+      </div>
+      <button id="emote"><i data-icon="smile"></i>감정 표현<kbd>B</kbd></button>
+      <footer>
+        <span id="status"><i></i>연결 확인 중</span
+        ><button id="party"><i data-icon="plus"></i><span>파티</span></button
+        ><button id="guide"><i data-icon="keyboard"></i>조작법</button><small>BUILD 0.1.4</small>
+      </footer>
+    </section>
+    <section id="hud" hidden>
+      <div id="speed-lines" hidden aria-hidden="true">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="none">
+          <defs>
+            <g id="speed-fan">
+              <path
+                d="M-10 37 250 170 0 52ZM-20 181 175 247 -8 193ZM-10 310 111 329 -10 318ZM155 -5 365 134 181 0ZM350 0 434 88 361 -6Z"
+              />
+              <path
+                opacity=".5"
+                d="M-5 138 309 255 0 143ZM0 240 213 296 0 247ZM-8 356 193 378 0 361ZM98 0 236 85 105 0Z"
+              />
+            </g>
+          </defs>
+          <use href="#speed-fan" />
+          <use href="#speed-fan" transform="translate(1600 900) scale(-1 -1)" />
+          <use href="#speed-fan" transform="translate(0 900) scale(1 -1)" />
+          <use href="#speed-fan" transform="translate(1600 0) scale(-1 1)" />
+        </svg>
+      </div>
+      <div id="scope" hidden aria-hidden="true">
+        <svg viewBox="-100 -100 200 200" fill="none">
+          <path class="glint" d="M-88 -29A93 93 0 0 1 -37 -85 M69 61A92 92 0 0 1 41 82" />
+          <g class="marks">
+            <path d="M-100 0H-83 M83 0H100 M0 -100V-83 M0 83V100" />
+            <path
+              class="fine"
+              d="M-83 0H-7 M7 0H83 M0 -83V-7 M0 7V83
+              M-64 -3V3 M-48 -2V2 M-32 -3V3 M-16 -2V2 M16 -2V2 M32 -3V3 M48 -2V2 M64 -3V3
+              M-3 64H3 M-2 48H2 M-3 32H3 M-2 16H2 M-2 -16H2 M-3 -32H3 M-2 -48H2 M-3 -64H3"
+            />
+          </g>
+        </svg>
+      </div>
+      <canvas id="radar" width="180" height="180"></canvas>
+      <div id="score">
+        <b id="blue">0</b><span><small id="goal"></small><strong id="clock"></strong></span><b id="red">0</b>
+      </div>
+      <div id="compass"></div>
+      <div id="net"></div>
+      <div id="feed"></div>
+      <div id="cross"></div>
+      <div id="hit"></div>
+      <div id="hurt"></div>
+      <div id="notice"></div>
+      <div id="hp">
+        <i data-icon="heart"></i><strong></strong><small>/ 250</small>
+        <div></div>
+      </div>
+      <div id="ammo"><span></span><strong></strong><small></small></div>
+      <div id="drive" hidden>
+        <div class="drive-tag"><span id="ride-name"></span><span id="gear"></span></div>
+        <div class="drive-readout">
+          <svg viewBox="0 0 64 64" aria-label="차량 진행 방향">
+            <circle
+              cx="32"
+              cy="32"
+              r="27"
+              stroke="#7aa1c9"
+              fill="none"
+              stroke-width="2"
+              stroke-dasharray="3 4.0686"
+            />
+            <path d="M22 6 32 2 42 6" fill="none" stroke="#f8fcff" stroke-width="3" />
+            <path id="heading" d="M32 12 46 48 32 41 18 48Z" fill="currentColor" />
+          </svg>
+          <strong id="speed">0</strong><small>KM/H</small>
+        </div>
+        <div class="drive-meter"><div id="throttle"></div></div>
+      </div>
+      <div id="prompt"></div>
+      <button id="code"></button>
+      <div id="messages"></div>
+      <input id="say" maxlength="120" hidden placeholder="전체 채팅 · Tab으로 팀 전환" />
+      <div id="board" hidden></div>
+    </section>
+    <div id="modal" hidden>
+      <article>
+        <button id="close" data-icon="close" aria-label="닫기"></button><small id="eyebrow"></small>
+        <h2></h2>
+        <div id="body"></div>
+      </article>
+    </div>
+    <div id="toast" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

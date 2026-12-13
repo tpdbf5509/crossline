@@ -1,0 +1,78 @@
+
+> crossline@0.1.3 test
+> node --import tsx --test --test-isolation=none tests/*/*.test.ts
+
+✔ starting after physics warmup has no registered matches, clients or elapsed match ticks (262.553566ms)
+✔ private code, readiness, director, isolation, chat, reconnect and rejected forged commands (292.410584ms)
+✔ ten sockets, balanced 5v5 TDM, score limit, synchronized results (23068.703636ms)
+✔ upgrade rejects an unlisted origin, static root denies environment paths (29.043807ms)
+✔ party leader starts code handoff to same private match (87.316247ms)
+✔ a failed bind releases its heartbeat and leaves the running game server intact (7.955978ms)
+✔ practice honors an allowed arena and weather and rejects invalid maps (66.301473ms)
+✔ JWT validates asymmetric signature, issuer, subject, session, expiry, role and audience (28.152846ms)
+✔ isolated Postgres: own row, no direct writes, 10 attempts settle once, purchase and rollback (4468.521441ms)
+✔ authoritative storage worker handles retry, KST rotation and rolls back incomplete participants (1672.901759ms)
+✔ aiming needs a live, unencumbered first-person player (0.228914ms)
+✔ camera magnifies the scene with distinct standard and precision views (1.506028ms)
+✔ first-person models leave the projected target clear, including at peak recoil (394.784044ms)
+✔ equal mouse counts apply equal angles, independent of event grouping (0.555071ms)
+✔ free look survives steering and dismount on all ten rides (0.547687ms)
+✔ bounded catch-up and pose interpolation never drag across discontinuities (0.380297ms)
+practice 640 ticks, peak horizontal step 0.109375
+✔ practice moves once per tick, preserves exact poses and bounds horizontal displacement (89.467024ms)
+✔ sr01 action follows accepted shot and returns to idle before next shot (22.290916ms)
+✔ sg01 action follows accepted shot and returns to idle before next shot (15.512798ms)
+스카이 캠퍼스 { stalls: 0, drift: 0 }
+군사 기지 { stalls: 0, drift: 0 }
+건설 현장 { stalls: 0, drift: 0 }
+대형 사무실 { stalls: 0, drift: 0 }
+도심 번화가 { stalls: 0, drift: 0 }
+✔ flat ground gives steady motion across every arena (53.964936ms)
+✔ rig batching preserves bounds, reduces meshes and releases entries (156.290733ms)
+✔ scene graph for five maps, destructibles and cleanup (115.550159ms)
+✔ bounded best and comic clip selection does not mutate recorded frames (0.708972ms)
+✔ parked chair blocks movement, leaves a free space at exit and resyncs on rejoin (25.654948ms)
+✔ exit tries the opposite side and refuses an obstructed or airborne exit (3.635797ms)
+✔ cannot enter through a thin divider or drive through a parked vehicle (72.996016ms)
+✔ high jumps cannot wrap the encoded coordinates across the outer wall, clear walls permit sliding (74.744225ms)
+✔ vehicle impacts use one cooldown per pair even for two approaching drivers (1.289011ms)
+Vehicle meshes before and after 220 10
+✔ the ten vehicle models preserve geometry bounds after static batching (91.856121ms)
+✔ camera retracts near walls, relaxes on clearance and handles one landing per fall (3.156433ms)
+✔ packet bursts do not rewind the remote clock or skip several steps per render (0.383744ms)
+✔ holding inputs across a render stall no longer discards the full accumulated offset (0.841714ms)
+✔ all practice maps fit five targets and the full parked fleet without overlap (8.929624ms)
+✔ all ten riders share one world without leaving the map or duplicating ownership (289.105735ms)
+✔ binary inputs, versions, bounds, delta recovery and removal (1.065474ms)
+✔ Rapier collision, sprint, slide, jump, posture and breakable glass (6.170129ms)
+✔ authoritative fire cadence, torso TTK, respawn, reload and score (15.683998ms)
+✔ ar01 server hit and resource consumption (2.692691ms)
+✔ smg01 server hit and resource consumption (2.124622ms)
+✔ sr01 server hit and resource consumption (2.518433ms)
+✔ sg01 server hit and resource consumption (2.109403ms)
+✔ hg01 server hit and resource consumption (2.179492ms)
+✔ mg01 server hit and resource consumption (2.545526ms)
+✔ rl01 server hit and resource consumption (2.923079ms)
+✔ banana01 server hit and resource consumption (3.252878ms)
+✔ pan01 server hit and resource consumption (2.354095ms)
+✔ bat01 server hit and resource consumption (2.790851ms)
+✔ timeout, same seat, token rotation, expiry and last player cleanup (3.598604ms)
+✔ server refuses stale/future inputs and spectator actions (1.356575ms)
+✔ all ten vehicles: distance check, exclusive ownership, drive, dismount and park (31.077433ms)
+✔ dm authoritative objective and win (1.106861ms)
+✔ brawl authoritative objective and win (1.014112ms)
+✔ royale authoritative objective and win (1.107626ms)
+✔ device authoritative objective and win (11.440997ms)
+✔ control authoritative objective and win (6.308069ms)
+✔ five distinct Rapier layouts: ground, objectives, items, parking and spawns clear (3.573629ms)
+✔ door open close kick, changes in Rapier and lean near wall (2.051919ms)
+✔ grabbing, releasing, throwable collision, spray and cleanup (3.474899ms)
+✔ server material rules apply a reduced hit through glass, not a solid wall (6.235478ms)
+ℹ tests 59
+ℹ suites 0
+ℹ pass 59
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32247.494474

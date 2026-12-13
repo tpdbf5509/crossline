@@ -1,0 +1,288 @@
+{
+  "users": 20,
+  "seconds": 120,
+  "frames": 76832,
+  "bad": 0,
+  "disconnected": 0,
+  "rx": 7873.0496,
+  "tx": 1164.4417,
+  "rtt": {
+    "n": 4800,
+    "mean": 0.348,
+    "p95": 1.2704,
+    "p99": 3.009,
+    "max": 13.2545,
+    "over": 0
+  },
+  "jitter": {
+    "n": 4780,
+    "mean": 0.2999,
+    "p95": 1.2456,
+    "p99": 3.4591,
+    "max": 12.9956,
+    "over": 0
+  },
+  "memory": [
+    392.9334,
+    448.77,
+    462.6637,
+    464.1055
+  ],
+  "profile": {
+    "ticks": 7685,
+    "over": 3,
+    "withSnapshot": {
+      "n": 3842,
+      "mean": 0.9173,
+      "p95": 1.8616,
+      "p99": 3.1214,
+      "max": 53.991,
+      "over": 1
+    },
+    "withoutSnapshot": {
+      "n": 3843,
+      "mean": 0.5841,
+      "p95": 1.4214,
+      "p99": 3.0642,
+      "max": 68.1889,
+      "over": 2
+    },
+    "gc": {
+      "n": 97,
+      "mean": 2.2704,
+      "p95": 4.6236,
+      "p99": 17.6816,
+      "max": 17.6816,
+      "over": 1
+    },
+    "slowest": [
+      {
+        "number": 919,
+        "wallMs": 68.1889,
+        "cpuMs": 67.506,
+        "roomMs": [
+          0.6133,
+          67.5709
+        ],
+        "snapshot": false,
+        "playerMs": 67.804,
+        "moveMs": 67.761,
+        "historyAndSnapshotMs": 0.0183,
+        "binarySendMs": 0,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 150,
+        "wallMs": 53.991,
+        "cpuMs": 54.892,
+        "roomMs": [
+          1.9833,
+          51.9944
+        ],
+        "snapshot": true,
+        "playerMs": 9.3318,
+        "moveMs": 9.2897,
+        "historyAndSnapshotMs": 44.5938,
+        "binarySendMs": 8.1891,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 5,
+        "wallMs": 21.5746,
+        "cpuMs": 19.954,
+        "roomMs": [
+          13.7091,
+          7.7793
+        ],
+        "snapshot": false,
+        "playerMs": 20.4017,
+        "moveMs": 4.5698,
+        "historyAndSnapshotMs": 0.1284,
+        "binarySendMs": 0,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 2881,
+        "wallMs": 14.2438,
+        "cpuMs": 7.999,
+        "roomMs": [
+          0.5457,
+          13.6936
+        ],
+        "snapshot": false,
+        "playerMs": 10.6948,
+        "moveMs": 10.4202,
+        "historyAndSnapshotMs": 0.2394,
+        "binarySendMs": 0,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 1,
+        "wallMs": 13.7287,
+        "cpuMs": 11.836,
+        "roomMs": [
+          12.1658,
+          1.1234
+        ],
+        "snapshot": false,
+        "playerMs": 11.4475,
+        "moveMs": 10.8391,
+        "historyAndSnapshotMs": 0.2203,
+        "binarySendMs": 0,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 5584,
+        "wallMs": 11.8081,
+        "cpuMs": 11.997,
+        "roomMs": [
+          9.5413,
+          1.1089
+        ],
+        "snapshot": true,
+        "playerMs": 4.9372,
+        "moveMs": 3.8746,
+        "historyAndSnapshotMs": 3.2844,
+        "binarySendMs": 0.7155,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 15,
+        "wallMs": 11.6926,
+        "cpuMs": 4.674,
+        "roomMs": [
+          5.0888,
+          6.589
+        ],
+        "snapshot": false,
+        "playerMs": 11.3799,
+        "moveMs": 7.3605,
+        "historyAndSnapshotMs": 0.0233,
+        "binarySendMs": 0,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 2796,
+        "wallMs": 10.4144,
+        "cpuMs": 0,
+        "roomMs": [
+          0.8127,
+          9.5967
+        ],
+        "snapshot": true,
+        "playerMs": 0.5882,
+        "moveMs": 0.5685,
+        "historyAndSnapshotMs": 0.4735,
+        "binarySendMs": 0.2379,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 3314,
+        "wallMs": 10.0814,
+        "cpuMs": 0.445,
+        "roomMs": [
+          8.57,
+          1.4866
+        ],
+        "snapshot": true,
+        "playerMs": 8.9096,
+        "moveMs": 8.8266,
+        "historyAndSnapshotMs": 1.1086,
+        "binarySendMs": 0.384,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 3340,
+        "wallMs": 8.4388,
+        "cpuMs": 8.281,
+        "roomMs": [
+          3.3416,
+          5.0928
+        ],
+        "snapshot": true,
+        "playerMs": 2.5569,
+        "moveMs": 2.5344,
+        "historyAndSnapshotMs": 5.765,
+        "binarySendMs": 1.759,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 2,
+        "wallMs": 8.0817,
+        "cpuMs": 7.769,
+        "roomMs": [
+          3.9616,
+          4.0933
+        ],
+        "snapshot": true,
+        "playerMs": 3.9782,
+        "moveMs": 3.899,
+        "historyAndSnapshotMs": 3.9214,
+        "binarySendMs": 0.8932,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 151,
+        "wallMs": 7.5833,
+        "cpuMs": 6.943,
+        "roomMs": [
+          7.3686,
+          0.1914
+        ],
+        "snapshot": false,
+        "playerMs": 7.5004,
+        "moveMs": 7.4631,
+        "historyAndSnapshotMs": 0.0208,
+        "binarySendMs": 0,
+        "gcOverlapMs": 0
+      }
+    ]
+  },
+  "ticks": 7685,
+  "dropped": 1,
+  "times": {
+    "n": 7685,
+    "mean": 0.7514,
+    "p95": 1.6508,
+    "p99": 3.1227,
+    "max": 68.1904,
+    "over": 3
+  },
+  "delays": {
+    "n": 7685,
+    "mean": 0.7274,
+    "p95": 1.1167,
+    "p99": 1.8037,
+    "max": 186.0082,
+    "over": 14
+  },
+  "loopP95": 10.9281,
+  "connections": 20,
+  "rooms": 2,
+  "duration": 119.974,
+  "hz": 64.0055,
+  "cpuPercent": 9.8251,
+  "rssMB": 464.1055,
+  "objects": [
+    {
+      "players": 10,
+      "tick": 7685,
+      "score": [
+        2,
+        1
+      ],
+      "broken": 8,
+      "projectiles": 0
+    },
+    {
+      "players": 10,
+      "tick": 7685,
+      "score": [
+        12,
+        11
+      ],
+      "broken": 7,
+      "projectiles": 1
+    }
+  ]
+}

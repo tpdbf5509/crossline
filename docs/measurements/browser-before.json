@@ -1,0 +1,19 @@
+{
+  "viewport": {
+    "width": 1152,
+    "height": 720
+  },
+  "version": "156.0.8078.79",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "n": 100,
+  "meanFrameMS": 1657.582000000002,
+  "p95MS": 2105.7000000001863,
+  "p99MS": 2959.2000000001863,
+  "fps": 0.6032884044348931,
+  "onePercentLow": 0.3235617679414903,
+  "buffer": [
+    691,
+    432
+  ],
+  "heapBytes": 30384955
+}

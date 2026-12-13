@@ -1,0 +1,9 @@
+ · · N 0° · · 돌격소총30/ 120
+F 사무용 의자 탑승 · · N 0° · · 돌격소총30/ 120
+{
+  seated: '사무용 의자 · WASD 운전 · 마우스 시점 · F 하차 · · N 0° · · 돌격소총30/ 120',
+  moved: '사무용 의자 · WASD 운전 · 마우스 시점 · F 하차 · · NE 26° · · 돌격소총30/ 120'
+}
+F 사무용 의자 탑승 · · N 0° · · 저격총5/ 20
+F 사무용 의자 탑승 · · N 0° · · 산탄총6/ 24
+Practice ride, orbit, dismount, bolt & pump captures passed

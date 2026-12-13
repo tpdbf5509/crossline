@@ -1,0 +1,7 @@
+CPU diagnostic: 3D match presentation only at screenshot requests
+사격장 렌더링
+standard 렌즈 중앙 밝은 픽셀 비율 0.606
+캡처 후 최근 입력으로부터 경과한 서버 틱 12
+precision 렌즈 중앙 밝은 픽셀 비율 0.838
+Socket closed 1
+로비→무기고→사격장→일반·저격 조준→이동→조준 발사→장전→교체→로비 통과

@@ -1,0 +1,63 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+import { resolve } from 'node:path'
+const b = await chromium.launch({
+  executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
+  args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
+})
+try {
+  const p = await b.newPage({ viewport: { width: 960, height: 540 } })
+  p.setDefaultTimeout(Number(process.env.BROWSER_WAIT_MS ?? 30000))
+  const errors: string[] = []
+  p.on('pageerror', (e) => errors.push(e.message.slice(0, 80)))
+  p.on('websocket', () => errors.push('unexpected socket'))
+  await p.route('**/*', (r) => {
+    const { pathname, origin } = new URL(r.request().url())
+    if (origin !== 'https://practice.test' || !/^\/(assets\/)?[\w.-]*$/.test(pathname)) {
+      errors.push('unexpected request')
+      return r.abort()
+    }
+    return r.fulfill({ path: resolve('apps/web/dist-practice', pathname.slice(1) || 'index.html') })
+  })
+  await p.goto('https://practice.test/')
+  await p.click('#options')
+  await p.fill('[data-pref=lookSpeed]', '0.375')
+  await p.fill('[data-pref=ads]', '65')
+  await p.click('#close')
+  await p.click('#map')
+  assert.equal(await p.locator('[data-zone]').count(), 5)
+  assert.equal(await p.locator('[data-sky]').count(), 4)
+  await p.click('[data-zone="4"]')
+  await p.click('[data-sky="1"]')
+  await p.screenshot({ path: 'test-results/arena-picker.png' })
+  await p.click('#apply-arena')
+  await p.reload()
+  await p.waitForFunction(() => document.querySelector('#place')?.textContent === '도심 번화가')
+  assert.equal(await p.textContent('#weather'), '노을')
+  await p.click('#options')
+  assert.equal(await p.inputValue('[data-pref=lookSpeed]'), '0.375')
+  assert.equal(await p.inputValue('[data-pref=ads]'), '65')
+  await p.click('#close')
+  await p.click('#quick')
+  await p.waitForSelector('#lock')
+  assert.equal(await p.textContent('#eyebrow'), '도심 번화가')
+  await p.click('#lock')
+  await p.waitForFunction(() => document.pointerLockElement !== null)
+  await p.waitForSelector('#ammo strong:not(:empty)')
+  await p.screenshot({ path: 'test-results/arena-city.png' })
+  await p.mouse.down({ button: 'right' })
+  await p.waitForSelector('#scope')
+  await p.mouse.down()
+  await p.waitForFunction(() => Number(document.querySelector('#ammo strong')?.textContent) < 30)
+  await p.mouse.up()
+  await p.mouse.up({ button: 'right' })
+  await p.keyboard.press('Escape')
+  await p.click('#leave')
+  await p.waitForSelector('#playlist')
+  assert.deepEqual(errors, [])
+  console.log(
+    'Static practice: 5 maps, 4 skies, downtown at sunset, lobby, pointer lock, ADS, ammo and exit passed',
+  )
+} finally {
+  await b.close()
+}

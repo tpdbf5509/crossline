@@ -1,0 +1,73 @@
+tests/unit/motion.test.ts · 640 ticks per arena · A/D every 64 ticks · speed 7 m/s · initial comparison threshold 0.05m per tick
+0.1.1 cuboid
+0 {
+  stalls: 18,
+  low: 0,
+  high: 0.10944311320781708,
+  maxY: 0.02500112116103992,
+  drift: 0.4070006236433983
+}
+1 {
+  stalls: 18,
+  low: 0,
+  high: 0.10944311320781708,
+  maxY: 0.02500112116103992,
+  drift: 0.4070006236433983
+}
+2 {
+  stalls: 18,
+  low: 0,
+  high: 0.10944311320781708,
+  maxY: 0.02500112116103992,
+  drift: 0.4070006236433983
+}
+3 {
+  stalls: 18,
+  low: 0,
+  high: 0.10944311320781708,
+  maxY: 0.02500112116103992,
+  drift: 0.4070006236433983
+}
+4 {
+  stalls: 18,
+  low: 0,
+  high: 0.10944311320781708,
+  maxY: 0.02500112116103992,
+  drift: 0.4070006236433983
+}
+0.1.2 half space
+0 {
+  stalls: 0,
+  low: 0.109375,
+  high: 0.109375,
+  maxY: 0.015099979333172087,
+  drift: 0
+}
+1 {
+  stalls: 0,
+  low: 0.109375,
+  high: 0.109375,
+  maxY: 0.015099979333172087,
+  drift: 0
+}
+2 {
+  stalls: 0,
+  low: 0.109375,
+  high: 0.109375,
+  maxY: 0.015099979333172087,
+  drift: 0
+}
+3 {
+  stalls: 0,
+  low: 0.109375,
+  high: 0.109375,
+  maxY: 0.015099979333172087,
+  drift: 0
+}
+4 {
+  stalls: 0,
+  low: 0.109375,
+  high: 0.109375,
+  maxY: 0.015099979333172087,
+  drift: 0
+}

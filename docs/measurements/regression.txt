@@ -1,0 +1,47 @@
+
+> crossline@0.1.0 test
+> node --import tsx --test --test-isolation=none tests/*/*.test.ts
+
+✔ private code, readiness, director, isolation, chat, reconnect and rejected forged commands (943.791288ms)
+✔ ten sockets, balanced 5v5 TDM, score limit, synchronized results (23193.357853ms)
+✔ upgrade rejects an unlisted origin, static root denies environment paths (73.035872ms)
+✔ party leader starts code handoff to same private match (116.900435ms)
+✔ JWT validates asymmetric signature, issuer, subject, session, expiry, role and audience (78.661268ms)
+✔ isolated Postgres: own row, no direct writes, 10 attempts settle once, purchase and rollback (7026.712647ms)
+✔ authoritative storage worker handles retry, KST rotation and rolls back incomplete participants (5387.994364ms)
+✔ rig batching preserves bounds, reduces meshes and releases entries (419.387604ms)
+✔ scene graph for five maps, destructibles and cleanup (297.191618ms)
+✔ bounded best and comic clip selection does not mutate recorded frames (1.573623ms)
+✔ binary inputs, versions, bounds, delta recovery and removal (1.969441ms)
+✔ Rapier collision, sprint, slide, jump, posture and breakable glass (47.641676ms)
+✔ authoritative fire cadence, torso TTK, respawn, reload and score (36.15102ms)
+✔ ar01 server hit and resource consumption (10.741773ms)
+✔ smg01 server hit and resource consumption (4.684101ms)
+✔ sr01 server hit and resource consumption (35.423543ms)
+✔ sg01 server hit and resource consumption (4.107022ms)
+✔ hg01 server hit and resource consumption (5.315848ms)
+✔ mg01 server hit and resource consumption (5.193762ms)
+✔ rl01 server hit and resource consumption (5.36461ms)
+✔ banana01 server hit and resource consumption (6.716568ms)
+✔ pan01 server hit and resource consumption (3.956741ms)
+✔ bat01 server hit and resource consumption (3.533315ms)
+✔ timeout, same seat, token rotation, expiry and last player cleanup (15.03412ms)
+✔ server refuses stale/future inputs and spectator actions (2.188777ms)
+✔ all ten vehicles: distance check, exclusive ownership, drive, dismount and park (183.952159ms)
+✔ dm authoritative objective and win (5.529369ms)
+✔ brawl authoritative objective and win (3.005916ms)
+✔ royale authoritative objective and win (3.113761ms)
+✔ device authoritative objective and win (91.427522ms)
+✔ control authoritative objective and win (80.083448ms)
+✔ five distinct Rapier layouts: ground, objectives, items, parking and spawns clear (16.198182ms)
+✔ door open close kick, changes in Rapier and lean near wall (10.236953ms)
+✔ grabbing, releasing, throwable collision, spray and cleanup (6.229786ms)
+✔ server material rules apply a reduced hit through glass, not a solid wall (46.842224ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40119.785514

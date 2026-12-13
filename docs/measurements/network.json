@@ -1,0 +1,110 @@
+[
+  {
+    "targetRTT": 30,
+    "targetLoss": 0,
+    "frames": 169,
+    "confirmed": 320,
+    "miss": 0,
+    "dropIn": 0,
+    "dropOut": 0,
+    "ackDelayP95": 77.6058,
+    "correctionsOver5cm": 45,
+    "correctionP95": 0.0979
+  },
+  {
+    "targetRTT": 30,
+    "targetLoss": 0.01,
+    "frames": 168,
+    "confirmed": 320,
+    "miss": 0,
+    "dropIn": 1,
+    "dropOut": 5,
+    "ackDelayP95": 65.785,
+    "correctionsOver5cm": 46,
+    "correctionP95": 0.099
+  },
+  {
+    "targetRTT": 30,
+    "targetLoss": 0.03,
+    "frames": 162,
+    "confirmed": 320,
+    "miss": 0,
+    "dropIn": 7,
+    "dropOut": 12,
+    "ackDelayP95": 83.2667,
+    "correctionsOver5cm": 52,
+    "correctionP95": 0.0715
+  },
+  {
+    "targetRTT": 80,
+    "targetLoss": 0,
+    "frames": 168,
+    "confirmed": 320,
+    "miss": 0,
+    "dropIn": 0,
+    "dropOut": 0,
+    "ackDelayP95": 125.8594,
+    "correctionsOver5cm": 63,
+    "correctionP95": 0.0992
+  },
+  {
+    "targetRTT": 80,
+    "targetLoss": 0.01,
+    "frames": 167,
+    "confirmed": 320,
+    "miss": 0,
+    "dropIn": 1,
+    "dropOut": 3,
+    "ackDelayP95": 152.6695,
+    "correctionsOver5cm": 61,
+    "correctionP95": 0.0981
+  },
+  {
+    "targetRTT": 80,
+    "targetLoss": 0.03,
+    "frames": 160,
+    "confirmed": 320,
+    "miss": 0,
+    "dropIn": 8,
+    "dropOut": 11,
+    "ackDelayP95": 117.9862,
+    "correctionsOver5cm": 65,
+    "correctionP95": 0.1135
+  },
+  {
+    "targetRTT": 150,
+    "targetLoss": 0,
+    "frames": 167,
+    "confirmed": 320,
+    "miss": 0,
+    "dropIn": 0,
+    "dropOut": 0,
+    "ackDelayP95": 173.7295,
+    "correctionsOver5cm": 78,
+    "correctionP95": 0.1384
+  },
+  {
+    "targetRTT": 150,
+    "targetLoss": 0.01,
+    "frames": 167,
+    "confirmed": 320,
+    "miss": 0,
+    "dropIn": 0,
+    "dropOut": 4,
+    "ackDelayP95": 179.9728,
+    "correctionsOver5cm": 74,
+    "correctionP95": 0.1391
+  },
+  {
+    "targetRTT": 150,
+    "targetLoss": 0.03,
+    "frames": 159,
+    "confirmed": 320,
+    "miss": 0,
+    "dropIn": 8,
+    "dropOut": 11,
+    "ackDelayP95": 174.0452,
+    "correctionsOver5cm": 80,
+    "correctionP95": 0.1404
+  }
+]
