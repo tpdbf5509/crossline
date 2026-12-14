@@ -1,5 +1,11 @@
 # CROSSLINE · 로컬 멀티플레이 테스트 빌드
 
+## 0.1.7 · 로컬 HTTPS와 독립 서버 실행판
+
+[전용 서버 안내](docs/DEDICATED.md) · [서버만 설치](deploy/README.md) · [WSS 경기 측정](PERFORMANCE_REPORT.md)
+
+Node 24가 설치된 Linux에서 `npm ci`, `npm run build`, `npm run package:server`를 실행하면 `dist/crossline-dedicated-0.1.7.tar.gz`가 만들어진다. 서버 배포본에는 실행에 필요한 TypeScript, 운영 설정 예시, 잠금 파일과 무결성 목록이 들어 있다. 프론트는 별도로 빌드한다. 공개 멀티플레이 서비스는 아직 배포하지 않았다.
+
 ## 0.1.6 · 친구 커스텀 경기와 독립 서버
 
 [실행 및 서버 분리 안내](docs/DEDICATED.md) · [2대2 대기실](docs/screens/custom-2v2-0.1.6.png) · [5대5 대기실](docs/screens/custom-5v5-0.1.6.png) · [서버 측정](PERFORMANCE_REPORT.md) · [검증 절차](TEST_PLAN.md)

@@ -47,11 +47,11 @@ const factors = fields.map((f) =>
 export type Baseline = Map<number, Int16Array>
 export function rows(players: Iterable<Player>) {
   const map: Baseline = new Map()
-  for (const p of players)
-    map.set(
-      p.id,
-      Int16Array.from(fields, (f, j) => Math.round(p[f] * factors[j])),
-    )
+  for (const p of players) {
+    const row = new Int16Array(fields.length)
+    for (let j = 0; j < fields.length; j++) row[j] = Math.round(p[fields[j]] * factors[j])
+    map.set(p.id, row)
+  }
   return map
 }
 // header + presence mask, then changed field masks (up to 32 fields).
@@ -85,6 +85,25 @@ export function snapshot(f: Info, ack: number, now: Baseline, base?: [number, Ba
   }
   b.setUint16(23, presence)
   return new Uint8Array(b.buffer, 0, off)
+}
+// A frame's delta is identical for recipients sharing a baseline. Keep the
+// first packet immutable because ws may flush the socket asynchronously.
+export function frameEncoder(f: Info, current: Baseline, bases: Map<number, Baseline>) {
+  const packets = new Map<number, { seq: number; bytes: Uint8Array }>()
+  return (seq: number, ack: number) => {
+    const base = bases.get(ack)
+    const key = base ? ack : 0
+    const cached = packets.get(key)
+    if (!cached) {
+      const bytes = snapshot(f, seq, current, base ? [ack, base] : undefined)
+      packets.set(key, { seq, bytes })
+      return bytes
+    }
+    if (cached.seq === seq) return cached.bytes
+    const bytes = cached.bytes.slice()
+    view(bytes).setUint32(5, seq)
+    return bytes
+  }
 }
 export function decode(bytes: Uint8Array, history: Map<number, Frame>): Frame | null {
   if (bytes.length < 25 || bytes[0] !== VERSION) return null

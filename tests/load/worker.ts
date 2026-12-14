@@ -1,3 +1,4 @@
+import { webOrigin } from './gateway.ts'
 import { serve } from '../../apps/game-server/src/server.ts'
 let warmupMs: number | undefined
 if (process.argv.includes('--warm')) {
@@ -7,7 +8,8 @@ if (process.argv.includes('--warm')) {
   warmupMs = performance.now() - at
 }
 const report = process.argv.includes('--profile') ? (await import('./profile.ts')).profileTicks() : null
-const s = await serve(0, ['http://localhost'])
+const tls = process.argv.includes('--gateway')
+const s = await serve(0, [tls ? webOrigin : 'http://localhost'], { serveWeb: false, tlsProxy: tls })
 let cpu = process.cpuUsage(),
   start = performance.now(),
   ticks = 0

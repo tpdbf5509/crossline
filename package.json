@@ -1,7 +1,7 @@
 {
   "name": "crossline",
   "private": true,
-  "version": "0.1.6",
+  "version": "0.1.7",
   "type": "module",
   "engines": {
     "node": ">=24.0.0"
@@ -17,6 +17,8 @@
     "start": "node --env-file-if-exists=.env --import tsx apps/game-server/src/main.ts",
     "start:dedicated": "node --experimental-transform-types apps/game-server/src/main.ts --dedicated",
     "test:custom": "tsx tests/e2e/custom.ts",
+    "package:server": "npm run scan && node scripts/package-server.mjs",
+    "load:gateway": "tsx tests/load/run.ts 20 60 --warm --round --gateway",
     "load:custom": "tsx tests/load/run.ts 20 60 --warm --round",
     "dev": "npm run build && npm start",
     "test": "node --import tsx --test --test-isolation=none tests/*/*.test.ts",

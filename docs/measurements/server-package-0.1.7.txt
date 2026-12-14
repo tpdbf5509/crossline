@@ -1,0 +1,1 @@
+PASS standalone package 0.1.7 WSS 2v2, host handoff, reconnect, interval timing and clean shutdown

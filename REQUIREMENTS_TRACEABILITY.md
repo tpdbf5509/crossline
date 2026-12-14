@@ -314,9 +314,9 @@
 | NET-010 | 11–12 | 서버 틱 번호 | apps/game-server/src/room.ts · packages/protocol/index.ts | tests/unit/sim.test.ts · tests/integration/rooms.test.ts | 검증 완료 |
 | NET-011 | 11–12 | 바이너리 직렬화 | apps/game-server/src/room.ts · packages/protocol/index.ts | tests/unit/sim.test.ts · tests/integration/rooms.test.ts | 검증 완료 |
 | NET-012 | 11–12 | 스냅샷 버전 | apps/game-server/src/room.ts · packages/protocol/index.ts | tests/unit/sim.test.ts · tests/integration/rooms.test.ts | 검증 완료 |
-| NET-013 | 11–12 | ACK 기반 델타 | apps/game-server/src/room.ts · packages/protocol/index.ts | tests/unit/sim.test.ts · tests/integration/rooms.test.ts | 검증 완료 |
+| NET-013 | 11–12 | ACK 기반 델타 | apps/game-server/src/room.ts · packages/protocol/index.ts | tests/unit/sim.test.ts · tests/integration/rooms.test.ts · tests/unit/transport.test.ts | 검증 완료 |
 | NET-014 | 11–12 | 전체 상태 복구 | apps/game-server/src/server.ts · apps/game-server/src/room.ts · apps/web/src/play.ts | tests/load/run.ts | 구현 완료 |
-| NET-015 | 11–12 | 패킷 크기 제한 | apps/game-server/src/room.ts · apps/game-server/src/server.ts | tests/load/run.ts | 구현 중 |
+| NET-015 | 11–12 | 패킷 크기 제한 | apps/game-server/src/room.ts · apps/game-server/src/server.ts | tests/load/run.ts · tests/unit/transport.test.ts | 구현 중 |
 | NET-016 | 11–12 | 연결 감시 | apps/game-server/src/server.ts · apps/web/src/connection.ts · apps/web/src/play.ts | tests/unit/connection.test.ts · tests/e2e/stall.ts | 검증 완료 |
 | NET-017 | 11–12 | 클라이언트 이동 예측 | apps/web/src/play.ts | tests/load/network.ts | 구현 완료 |
 | NET-018 | 11–12 | 서버 보정 및 미확인 입력 재적용 | apps/web/src/play.ts · apps/web/src/motion.ts | tests/load/network.ts · tests/unit/road.test.ts | 검증 완료 |
@@ -394,7 +394,7 @@
 | OPS-012 | 15–17 | 정상 종료 | apps/game-server/src/main.ts · apps/game-server/src/server.ts | tests/integration/dedicated.test.ts | 검증 완료 |
 | OPS-013 | 15–17 | 재배포 절차 | docs/DEPLOYMENT.md · README.md | TEST_PLAN.md | 구현 중 |
 | OPS-014 | 15–17 | 최소 포트·SSH 권한 | docs/DEPLOYMENT.md · README.md | TEST_PLAN.md | 구현 중 |
-| OPS-015 | 15–17 | 서버 관측 | apps/game-server/src/main.ts · apps/game-server/src/server.ts | tests/integration/dedicated.test.ts | 검증 완료 |
+| OPS-015 | 15–17 | 서버 관측 | apps/game-server/src/main.ts · apps/game-server/src/server.ts | tests/integration/dedicated.test.ts · tests/e2e/release.ts | 검증 완료 |
 | OPS-016 | 15–17 | 웹 배포 · Vercel 개인 사격장 공개, 멀티플레이 미연결 | docs/DEPLOYMENT.md | tests/e2e/practice.ts | 구현 중 |
 | OPS-017 | 15–17 | 운영 및 실행 문서 | docs/DEPLOYMENT.md · README.md | TEST_PLAN.md | 구현 중 |
 | OPS-018 | 15–17 | 모노레포 및 공통 타입 | package.json · packages/ | npm run build | 검증 완료 |
@@ -437,14 +437,15 @@
 | MP-001 | 0.1.6 | 비공개 2대2 및 5대5, 정원, 준비 취소, 5초 카운트다운 | apps/game-server/src/room.ts · apps/web/src/custom.ts | tests/integration/rooms.test.ts | 검증 완료 |
 | MP-002 | 0.1.6 | 팀별 명단·빈자리·준비·초대 링크·닉네임 참가 | apps/web/src/custom.ts · apps/web/src/main.ts | tests/e2e/custom.ts | 검증 완료 |
 | MP-003 | 0.1.6 | 빈자리 이동과 방장 양 팀 교환 | apps/web/src/custom.ts · apps/game-server/src/room.ts | tests/integration/rooms.test.ts · tests/e2e/custom.ts | 검증 완료 |
-| MP-004 | 0.1.6 | 방장 이탈 후 방 유지 및 권한 이전 | apps/game-server/src/room.ts | tests/integration/rooms.test.ts · tests/e2e/custom.ts | 검증 완료 |
+| MP-004 | 0.1.6 | 방장 이탈 후 방 유지 및 권한 이전 | apps/game-server/src/room.ts | tests/integration/rooms.test.ts · tests/e2e/custom.ts · tests/e2e/release.ts | 검증 완료 |
 | MP-005 | 0.1.6 | 프론트와 전용 서버의 주소 분리, 환경변수 전환 | apps/web/src/config.ts · apps/game-server/src/config.ts | tests/e2e/custom.ts · tests/integration/dedicated.test.ts | 검증 완료 |
-| MP-006 | 0.1.6 | 프록시 뒤 HTTPS·WSS와 출처 허용 목록 | apps/game-server/src/server.ts · deploy/Caddyfile | tests/integration/dedicated.test.ts | 검증 완료 |
+| MP-006 | 0.1.6 | 프록시 뒤 HTTPS·WSS와 출처 허용 목록 | apps/game-server/src/server.ts · deploy/Caddyfile | tests/integration/dedicated.test.ts · tests/load/gateway.ts · tests/e2e/custom.ts | 검증 완료 |
 | MP-007 | 0.1.6 | Vercel 정적 멀티플레이 웹과 독립 VM의 실환경 통합 | deploy/vercel.static.json · docs/DEDICATED.md | TEST_PLAN.md | 외부 설정 필요 |
 | MP-008 | 0.1.6 | Linux ARM64 실기 검증 및 장애 자동 재시작 | deploy/crossline.service | systemd-analyze verify · TEST_PLAN.md | 외부 설정 필요 |
 | MP-009 | 0.1.6 | 실제 친구들과 다른 회선에서 2대2·5대5 완주 | apps/game-server/src/server.ts · apps/web/src/play.ts | TEST_PLAN.md | 외부 설정 필요 |
 
 ## 판정 범위
+- 0.1.7에서 기존 MP-001~006의 로컬 시험에 실제 Caddy, 별도 출처의 HTTPS·WSS, 배포 예시 보안 헤더, 설치된 전용 패키지를 추가했다. MP-007~009는 운영 VM, ARM64 및 실사용자 환경이 남아 있다. OPS-015 및 NET-013·015에는 구간 계측과 기준 프레임 재사용 검증을 추가했다. 같은 요구사항을 추가 집계하지 않는다.
 - MP-001~006, ROOM-005·006·012, OPS-012·015의 0.1.6 검증은 로컬 가상 참가자와 두 Chromium 컨텍스트, 테스트 TLS 릴레이 및 Node 자식 프로세스에서 확인한 범위다. 방장 권한은 비공개 방의 준비·시작·팀 교환·감독·일시 정지·이탈 승계에 한정한다. 실서비스 인증과 Caddy 배포, 장기 운영을 포함하지 않는다.
 - 0.1.5의 NET-016은 루프백에서 브라우저 정지와 게임 메시지 무응답을 구분하고, 정상 소켓 유지·입력 재개·재접속과 서버의 pong 누락 정리를 확인한 범위다. 실제 GPU와 외부 회선의 프레임 지연은 REV-004·013에 남겼다.
 - 0.1.3의 ROOM-016/017은 다섯 맵과 날씨 네 가지를 표시하고 도심 노을을 저장·복원한 브라우저 시험과 전용 서버에서 건설 현장·비 입장 및 무효 맵 거부를 확인한 범위다.

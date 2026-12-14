@@ -1,0 +1,2 @@
+PASS HTTPS/WSS 2 v 2 two browsers, invite, move/swap, ready, lock, pause, reconnect, host transfer
+PASS HTTPS/WSS 5 v 5 two browsers, invite, move/swap, ready, lock, pause, reconnect, host transfer

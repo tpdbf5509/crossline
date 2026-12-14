@@ -1,4 +1,12 @@
-# CROSSLINE 0.1.6 전용 서버 실행 안내
+# CROSSLINE 0.1.7 전용 서버 실행 안내
+
+## 독립 서버만 패키징하기
+
+Linux와 GNU tar, Node 24에서 프로젝트 루트의 `npm run build` 후 `npm run package:server`를 실행한다. 저장소와 웹 빌드의 비밀 패턴을 검사한 뒤 서버 전용 파일로 압축한다. 같은 이름의 다른 압축 파일이 있으면 덮어쓰지 않는다. 새 빈 디렉터리에 풀고 SHA256SUMS를 확인한 뒤 [설치 안내](../deploy/README.md)를 따른다. 압축본을 배포할 때는 신뢰할 수 있는 경로로 전달받은 전체 파일 체크섬도 대조한다.
+
+독립 서버는 웹 번들이나 개발용 tsx를 요구하지 않는다. 서버 의존성 17개는 최초 설치 시 npm에서 잠금 파일에 따라 받는다. `npm start`는 기본 로컬 전용 실행이고 systemd는 별도 서버 환경변수를 공급한다. 서버와 웹의 버전 및 맵 해시가 맞아야 참가할 수 있다.
+
+구간별 game_status에 평균 처리 시간 meanTickMs, 최장 처리 시간 maxTickMs와 15.625ms를 넘은 slowTicks를 추가했다. 직전 구간이 끝날 때 이 세 값의 누적치를 초기화한다. 경기가 없으면 세 값 모두 0이다. 이는 CPU 전용 시간과 구분되는 실제 경과 시간이다.
 
 ## 한 PC에서 개발
 
@@ -32,7 +40,7 @@ npm exec -- vite preview apps/web --host 127.0.0.1 --port 5173 --strictPort
 
 - Vercel에는 멀티플레이 정적 빌드인 `apps/web/dist`만 올린다. [정적 배포 설정 예시](../deploy/vercel.static.json)의 호스트를 실제 게임 서버, Supabase 프로젝트 도메인으로 바꾼 뒤 별도 멀티플레이 프로젝트에 사용한다. 기존 사격장 프로젝트는 그대로 유지한다. 공개 빌드 변수 VITE_GAME_SERVER_URL은 https://game.example.com 같은 정확한 출처로 설정한다. 경로나 말단 슬래시는 제외한다. 로그인 리디렉션 허용 목록에는 웹 출처를 등록한다.
 - 게임 서버는 Oracle VM 등 Linux x86_64 또는 ARM64 한 대에서 Node 24 프로세스 한 개로 여러 방을 구동한다. 동일 프로세스가 HTTP API와 WebSocket을 받는다. 여러 프로세스로 무작위 분산하면 재접속이 다른 방으로 가므로 사용하지 않는다. 프로세스 재시작 시 메모리 경기는 사라진다.
-- 서버 쪽에는 앱과 공통 패키지, 각 workspace의 package.json, 루트 package.json과 lockfile을 설치한다. 대상 아키텍처에서 `npm ci --omit=dev`를 실행한다. Rapier는 WASM이며 런타임은 Node 자체 TypeScript 변환을 이용한다. 개발 PC의 node_modules를 옮기지 않는다. 실제 ARM64 검증은 별도다.
+- 서버 전용 압축본은 [패키지 설치 지침](../deploy/README.md)에 따라 검사하고 대상 아키텍처에서 의존성을 설치한다. Rapier는 WASM이며 런타임은 Node 자체 TypeScript 변환을 이용한다. 개발 PC의 node_modules를 옮기지 않는다. 실제 ARM64 검증은 별도다.
 - [서버 변수 예시](../deploy/.env.server.example)로 /etc/crossline/server.env 를 구성한다. 운영은 TLS_PROXY=1, AUTH_ENABLED=1, HTTPS 허용 출처와 Supabase 설정이 필요하다. 서버 비밀은 운영 호스트의 접근이 제한된 설정에서만 관리한다. systemd가 읽을 수 있게 root 소유, 0600으로 유지한다. DB 최소 권한과 RLS, 승인된 스키마 적용 여부를 확인한다.
 - [systemd 서비스](../deploy/crossline.service)는 로그인 불가 crossline 계정과 /opt/crossline 경로를 가정한다. 서비스 사용자는 코드에 읽기 권한만 갖는다. systemd의 PATH에서 Node 24가 선택되는지 확인한다. 실패하면 4초 뒤 재시작하고 120초 내 시작 시도는 6회로 제한한다. 정상 종료는 SIGTERM으로 한다.
 - [Caddy 설정](../deploy/Caddyfile)에서 도메인을 교체한다. 동일 호스트에서 TLS를 종료하고 HTTP 및 WebSocket 업그레이드를 127.0.0.1:3000에 전달한다. 프록시가 전달 프로토콜을 덮어쓰고 브라우저의 Origin은 유지한다. 외부에는 승인한 HTTPS 경로만 제공한다. 포트 3000, DB 및 관리 포트는 공개하지 않는다. 인증서 발급·갱신 방법과 네트워크 정책은 배포 전 확인한다.

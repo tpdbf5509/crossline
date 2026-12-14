@@ -478,6 +478,19 @@ export async function serve(
     dropped = 0,
     next = performance.now() + interval,
     timer: NodeJS.Timeout
+  let maxTickMs = 0,
+    slowTicks = 0,
+    totalTickMs = 0,
+    samples = 0
+  function takeTiming() {
+    const summary = {
+      maxTickMs: +maxTickMs.toFixed(3),
+      slowTicks,
+      meanTickMs: +(totalTickMs / (samples || 1)).toFixed(3),
+    }
+    maxTickMs = slowTicks = totalTickMs = samples = 0
+    return summary
+  }
   function pump() {
     let catchup = 0
     while (performance.now() >= next && catchup++ < 4) {
@@ -489,7 +502,12 @@ export async function serve(
             rooms.delete(id)
             r.free()
           }
-        times[ticks++ % 200000] = performance.now() - t
+        const duration = performance.now() - t
+        times[ticks++ % 200000] = duration
+        maxTickMs = Math.max(maxTickMs, duration)
+        if (duration > interval) slowTicks++
+        totalTickMs += duration
+        samples++
       }
       next += interval
     }
@@ -519,6 +537,7 @@ export async function serve(
     rooms,
     ws,
     port: (server.address() as import('node:net').AddressInfo).port,
+    takeTiming,
     status: () => ({
       connections: ws.clients.size,
       rooms: rooms.size,

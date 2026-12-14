@@ -22,6 +22,7 @@ async function main() {
     const memory = process.memoryUsage()
     log('game_status', {
       ...state,
+      ...server.takeTiming(),
       intervalTicks: state.ticks - previous.ticks,
       intervalDropped: state.dropped - previous.dropped,
       intervalSeconds: +elapsed.toFixed(3),

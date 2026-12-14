@@ -32,7 +32,7 @@ import {
   STEP,
   type Input,
 } from '../../../packages/game-config/index.ts'
-import { message, rows, snapshot, type Baseline, type Info } from '../../../packages/protocol/index.ts'
+import { message, rows, frameEncoder, type Baseline, type Info } from '../../../packages/protocol/index.ts'
 
 export type Rules = typeof defaults & { private: boolean; practice: boolean; teamSize?: 2 | 5 }
 export type Seat = {
@@ -89,6 +89,7 @@ export class Room {
   state: Info = { tick: 0, time: 0, red: 0, blue: 0, phase: 0, chaos: 0 }
   durability: number[]
   history = new Map<number, Map<number, Player>>()
+  private waitingDirty = true
   bases = new Map<number, Baseline>()
   shots: Shot[] = []
   puddles: (XYZ & { end: number })[] = []
@@ -138,6 +139,7 @@ export class Room {
     )
   }
   roster() {
+    this.waitingDirty = true
     if (this.rules.teamSize && !this.prepared) this.countdown = 0
     this.broadcast('roster', {
       seats: [...this.seats.values()].map(({ id, name, skin, paint, spec, ready, socket }) => ({
@@ -664,7 +666,14 @@ export class Room {
         else this.roster()
       }
       // Keep waiting rooms inert. Snapshots below still acknowledge input and drive the countdown.
-      if (this.rules.teamSize && !f.phase) return this.publish()
+      if (this.rules.teamSize && !f.phase) {
+        // The staging screen sends no inputs/ACKs. Publish immediately on
+        // changes, otherwise only refresh its clock and connection watchdog.
+        const period = this.countdown ? HZ / 8 : HZ / 2
+        if (!this.waitingDirty && f.tick % period !== 0) return true
+        if (f.tick % SNAP_EVERY === 0) this.waitingDirty = false
+        return this.publish()
+      }
       if (
         f.phase === 1 &&
         !this.rules.practice &&
@@ -705,16 +714,21 @@ export class Room {
     const f = this.state
     if (f.tick % SNAP_EVERY === 0) {
       const current = rows(this.players.values())
+      // Waiting frames can be sparse. Retire by age instead of relying on
+      // an exact tick occurring again 64 ticks later.
+      for (const tick of this.bases.keys()) {
+        if (f.tick - tick < HZ) break
+        this.bases.delete(tick)
+      }
       this.bases.set(f.tick, current)
-      this.bases.delete(f.tick - 64)
+      const encode = frameEncoder(f, current, this.bases)
       for (const s of this.seats.values())
         if (s.socket?.readyState === 1) {
           if (s.socket.bufferedAmount > 65536) {
             if (s.socket.bufferedAmount > 262144) s.socket.close(4008)
             continue
           }
-          const base = this.bases.get(s.ack)
-          s.socket.send(snapshot(f, s.input.seq, current, base ? [s.ack, base] : undefined))
+          s.socket.send(encode(s.input.seq, s.ack))
         }
     }
     return true

@@ -1,3 +1,5 @@
+import { gateway } from '../load/gateway.ts'
+import { readFile } from 'node:fs/promises'
 import { build, preview } from 'vite'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
@@ -9,24 +11,44 @@ import { colliderHash, defaults, mapVersion } from '../../packages/game-config/i
 import { message } from '../../packages/protocol/index.ts'
 
 const size = process.argv.includes('--five') ? 5 : 2
-const origin = 'http://127.0.0.1:3013'
-process.env.VITE_GAME_SERVER_URL = 'http://127.0.0.1:3014'
-const web = {
-  root: 'apps/web',
-  logLevel: 'error' as const,
-  build: { outDir: '../../test-results/custom-dist', emptyOutDir: false },
+const tls = process.argv.includes('--gateway')
+const origin = (tls ? 'https' : 'http') + '://127.0.0.1:3013'
+const server = await serve(3014, [origin], { serveWeb: false, tlsProxy: tls })
+let proxy: Awaited<ReturnType<typeof gateway>> | undefined
+let front: Awaited<ReturnType<typeof preview>> | undefined
+let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined
+async function setup() {
+  if (tls) proxy = await gateway(3014, { port: 3013, upstream: 3015 })
+  const api = proxy ? new URL(proxy.url.replace('wss:', 'https:')).origin : 'http://127.0.0.1:3014'
+  process.env.VITE_GAME_SERVER_URL = api
+  const web = {
+    root: 'apps/web',
+    logLevel: 'error' as const,
+    build: { outDir: '../../test-results/custom-dist', emptyOutDir: false },
+  }
+  await build(web)
+  const headers: Record<string, string> = {}
+  if (proxy) {
+    const template = JSON.parse(await readFile('deploy/vercel.static.json', 'utf8'))
+    for (const { key, value } of template.headers[0].headers)
+      headers[key] = value.replaceAll('game.example.com', new URL(api).host)
+  }
+  front = await preview({
+    ...web,
+    preview: { port: tls ? 3015 : 3013, strictPort: true, host: '127.0.0.1', headers },
+  })
+  browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
+    args: [
+      '--enable-unsafe-swiftshader',
+      '--use-angle=swiftshader',
+      ...(proxy ? ['--ignore-certificate-errors-spki-list=' + proxy.pin] : []),
+    ],
+  })
 }
-await build(web)
-const front = await preview({ ...web, preview: { port: 3013, strictPort: true, host: '127.0.0.1' } })
-const server = await serve(3014, [origin], { serveWeb: false })
-
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
-  args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
-})
 const errors: string[] = []
 async function open(url: string) {
-  const page = await browser.newPage({
+  const page = await browser!.newPage({
     viewport: { width: 1280, height: 720 },
     permissions: ['clipboard-read', 'clipboard-write'],
   })
@@ -37,7 +59,14 @@ async function open(url: string) {
     const raf = requestAnimationFrame.bind(window)
     window.requestAnimationFrame = (fn) => (fn.toString().includes('requestAnimationFrame(') ? 1 : raf(fn))
   })
-  await page.goto(url)
+  page.on('websocket', (socket) => {
+    if (proxy && socket.url() !== proxy.url) errors.push('unexpected WebSocket URL')
+  })
+  const response = await page.goto(url)
+  if (proxy) {
+    assert(response?.headers()['content-security-policy']?.includes(new URL(proxy.url).origin))
+    assert(await page.evaluate(() => window.isSecureContext))
+  }
   await page.waitForSelector('#status .ok')
   return page
 }
@@ -46,6 +75,7 @@ async function ready(page: Page) {
   await page.waitForSelector('#ready:text("준비 취소")')
 }
 try {
+  await setup()
   await mkdir('test-results', { recursive: true })
   const host = await open(origin)
   await host.click('#create')
@@ -71,7 +101,7 @@ try {
     0,
     size * 2 - 2,
   )) {
-    const socket = new WebSocket('ws://127.0.0.1:3014/ws', { origin })
+    const socket = new WebSocket(proxy?.url ?? 'ws://127.0.0.1:3014/ws', { origin, ca: proxy?.ca })
     await once(socket, 'open')
     socket.send(
       message('join', {
@@ -126,13 +156,15 @@ try {
   assert.deepEqual(errors, [])
   console.log(
     'PASS',
+    tls ? 'HTTPS/WSS' : 'HTTP/WS',
     size,
     'v',
     size,
     'two browsers, invite, move/swap, ready, lock, pause, reconnect, host transfer',
   )
 } finally {
-  await browser.close()
+  await browser?.close()
+  await proxy?.close()
   await server.close()
-  await front.close()
+  await front?.close()
 }

@@ -1,5 +1,12 @@
 # 검증 계획
 
+## 0.1.7 · Caddy 루프백과 독립 실행 시험
+
+1. `npm run build`, `npm run build:practice`, `npm test`로 양쪽 빌드와 단위·통합 시험을 확인한다. `node --import tsx tests/load/encoding.ts`는 같은 기준 프레임 공유가 직렬화에 미치는 영향만 측정한다.
+2. Caddy 2를 PATH에 두거나 CADDY_BIN에 실행 파일 절대 경로를 지정한다. `npm run load:gateway`로 5대5 두 방, `node --import tsx tests/load/run.ts 4 60 --warm --round --gateway`로 2대2를 순서대로 검사한다. 테스트에는 사설 루프백 인증서와 Caddy를 사용하며 OS의 신뢰 목록은 바꾸지 않는다.
+3. `npm run test:custom -- --gateway`와 `npm run test:custom -- --gateway --five`로 HTTPS 프론트와 별도 WSS 출처를 검증한다. Chromium 테스트 프로세스에서만 검증된 로컬 서버 공개키를 허용한다. Vercel 예시의 보안 헤더를 적용하고 두 브라우저 컨텍스트와 추가 가상 참가자로 확인한다. 연속 3D 렌더링은 이 시험에서 제외한다.
+4. `npm run package:server`로 압축하고 별도 디렉터리에 풀어 [서버 설치](deploy/README.md)를 따른다. 직접 실행한 서버를 종료한 뒤 원본 프로젝트 루트에서 `node --import tsx tests/e2e/release.ts /path/to/extracted-server`로 실행을 확인한다. 여기에는 해당 시험을 위해 직접 생성한 신뢰할 수 있는 압축본만 사용한다.
+
 ## 0.1.6 · 독립 서버와 친구 경기
 
 1. Node 24, OpenSSL, Chromium 환경에서 `npm ci`, `npm run build`, `npm run build:practice`, `npm test`를 실행한다. dedicated.test.ts는 일회성 메모리 인증서로 로컬 HTTPS·WSS 연결을 검증한다. 실제 인증서와 계정은 사용하지 않는다.

@@ -1,3 +1,4 @@
+import { gateway, webOrigin } from './gateway.ts'
 import { fork } from 'node:child_process'
 import { once } from 'node:events'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -11,7 +12,7 @@ const users = Number(process.argv[2] || 20),
 assert(users >= 1 && users <= 20 && seconds > 0 && seconds <= 1800)
 const worker = fork(
   new URL('./worker.ts', import.meta.url),
-  process.argv.filter((arg) => arg === '--profile' || arg === '--warm'),
+  process.argv.filter((arg) => arg === '--profile' || arg === '--warm' || arg === '--gateway'),
   { execArgv: ['--import', 'tsx'] },
 )
 const sockets: WebSocket[] = [],
@@ -40,8 +41,10 @@ const invites = Array.from({ length: Math.ceil(users / 10) }, () => {
   return { promise, resolve }
 })
 
+let proxy: Awaited<ReturnType<typeof gateway>> | undefined
 try {
   const [{ port }] = await once(worker, 'message')
+  if (process.argv.includes('--gateway')) proxy = await gateway(port)
   const deadline = custom
     ? setTimeout(() => {
         throw Error('custom lobby timeout')
@@ -52,7 +55,9 @@ try {
       { length: users },
       (_, j) =>
         new Promise<void>((resolve, reject) => {
-          const ws = new WebSocket('ws://127.0.0.1:' + port + '/ws', { origin: 'http://localhost' })
+          const ws = proxy
+            ? new WebSocket(proxy.url, { origin: webOrigin, ca: proxy.ca })
+            : new WebSocket('ws://127.0.0.1:' + port + '/ws', { origin: 'http://localhost' })
           sockets.push(ws)
           let ack = 0,
             seq = 0,
@@ -203,6 +208,7 @@ try {
     JSON.stringify(
       {
         users,
+        gateway: !!proxy,
         custom,
         fullRound,
         synchronizedResults: results.size,
@@ -228,4 +234,5 @@ try {
   timers.forEach(clearTimeout)
   sockets.forEach((s) => s.terminate())
   if (worker.connected) worker.kill()
+  await proxy?.close()
 }

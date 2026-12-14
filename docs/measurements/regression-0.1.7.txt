@@ -1,0 +1,99 @@
+
+> crossline@0.1.7 test
+> node --import tsx --test --test-isolation=none tests/*/*.test.ts
+
+✔ dedicated production policy and public frontend origin reject ambiguous targets (6.272736ms)
+✔ cross-origin HTTP allowlist and account preflight, no static frontend on dedicated port (109.91549ms)
+✔ loopback TLS termination, trusted HTTPS and WSS, direct cleartext rejected (155.342856ms)
+✔ Node dedicated launcher emits bounded aggregate logs and shuts down cleanly (8350.429507ms)
+✔ starting after physics warmup has no registered matches, clients or elapsed match ticks (625.67617ms)
+✔ private code, readiness, director, isolation, chat, reconnect and rejected forged commands (422.80524ms)
+✔ ten sockets, balanced 5v5 TDM, score limit, synchronized results (23328.428605ms)
+✔ upgrade rejects an unlisted origin, static root denies environment paths (7.675476ms)
+✔ party leader starts code handoff to same private match (83.323345ms)
+✔ a failed bind releases its heartbeat and leaves the running game server intact (9.116177ms)
+✔ practice honors an allowed arena and weather and rejects invalid maps (66.804629ms)
+✔ fixed private 2v2 team authority, countdown, recovery and synchronized finish (5420.496438ms)
+✔ fixed private 5v5 team authority, countdown, recovery and synchronized finish (5642.639598ms)
+✔ custom size validation and host succession (150.279815ms)
+✔ two independent 5v5 lobbies enforce 20 seats, reserve disconnected host and rotate control (381.153714ms)
+✔ JWT validates asymmetric signature, issuer, subject, session, expiry, role and audience (27.60425ms)
+✔ Basis decodes all six surface maps without runtime JS compilation (157.640116ms)
+✔ isolated Postgres: own row, no direct writes, 10 attempts settle once, purchase and rollback (7078.243828ms)
+✔ authoritative storage worker handles retry, KST rotation and rolls back incomplete participants (2597.369901ms)
+✔ aiming needs a live, unencumbered first-person player (0.242401ms)
+✔ camera magnifies the scene with distinct standard and precision views (1.521196ms)
+✔ first-person models leave the projected target clear, including at peak recoil (452.235577ms)
+✔ campus stairs, gallery and return without jumping -1 (30.779774ms)
+✔ campus wing -1 both hallways open to gym and rooms (24.871628ms)
+✔ campus stairs, gallery and return without jumping 1 (23.724051ms)
+✔ campus wing 1 both hallways open to gym and rooms (24.705997ms)
+✔ school meshes, detail visibility, breakable ids and resource disposal (444.352884ms)
+✔ shipping models require Meshopt and Basis texture tiles contain 10 mip levels (7.586135ms)
+✔ exterior paint stays flat while identical floor footprints retain baked light samples (3.579474ms)
+✔ regular sampling times out at twelve seconds without extending a dead connection (0.441408ms)
+✔ one dispatch window recovers queued messages and resets for the next stall (0.228297ms)
+✔ stalls cannot repeatedly extend a silent socket deadline (0.078636ms)
+✔ equal mouse counts apply equal angles, independent of event grouping (0.624169ms)
+✔ free look survives steering and dismount on all ten rides (0.284444ms)
+✔ bounded catch-up and pose interpolation never drag across discontinuities (0.767121ms)
+practice 640 ticks, peak horizontal step 0.109375
+✔ practice moves once per tick, preserves exact poses and bounds horizontal displacement (127.718059ms)
+✔ sr01 action follows accepted shot and returns to idle before next shot (18.975515ms)
+✔ sg01 action follows accepted shot and returns to idle before next shot (14.602957ms)
+스카이 캠퍼스 { stalls: 0, drift: 0 }
+군사 기지 { stalls: 0, drift: 0 }
+건설 현장 { stalls: 0, drift: 0 }
+대형 사무실 { stalls: 0, drift: 0 }
+도심 번화가 { stalls: 0, drift: 0 }
+✔ flat ground gives steady motion across every arena (56.707593ms)
+✔ rig batching preserves bounds, reduces meshes and releases entries (133.638201ms)
+✔ scene graph for five maps, destructibles and cleanup (269.063742ms)
+✔ bounded best and comic clip selection does not mutate recorded frames (1.061908ms)
+✔ parked chair blocks movement, leaves a free space at exit and resyncs on rejoin (39.133632ms)
+✔ exit tries the opposite side and refuses an obstructed or airborne exit (10.647236ms)
+✔ cannot enter through a thin divider or drive through a parked vehicle (112.221245ms)
+✔ high jumps cannot wrap the encoded coordinates across the outer wall, clear walls permit sliding (103.147791ms)
+✔ vehicle impacts use one cooldown per pair even for two approaching drivers (3.465166ms)
+Vehicle meshes before and after 220 10
+✔ the ten vehicle models preserve geometry bounds after static batching (67.381812ms)
+✔ camera retracts near walls, relaxes on clearance and handles one landing per fall (2.629263ms)
+✔ packet bursts do not rewind the remote clock or skip several steps per render (0.43103ms)
+✔ holding inputs across a render stall no longer discards the full accumulated offset (0.483013ms)
+✔ all practice maps fit five targets and the full parked fleet without overlap (13.874923ms)
+✔ all ten riders share one world without leaving the map or duplicating ownership (556.673746ms)
+✔ binary inputs, versions, bounds, delta recovery and removal (2.160384ms)
+✔ Rapier collision, sprint, slide, jump, posture and breakable glass (9.952807ms)
+✔ authoritative fire cadence, torso TTK, respawn, reload and score (21.458156ms)
+✔ ar01 server hit and resource consumption (4.89122ms)
+✔ smg01 server hit and resource consumption (6.587267ms)
+✔ sr01 server hit and resource consumption (4.76444ms)
+✔ sg01 server hit and resource consumption (5.131797ms)
+✔ hg01 server hit and resource consumption (8.588392ms)
+✔ mg01 server hit and resource consumption (5.207974ms)
+✔ rl01 server hit and resource consumption (5.852119ms)
+✔ banana01 server hit and resource consumption (4.54854ms)
+✔ pan01 server hit and resource consumption (4.503827ms)
+✔ bat01 server hit and resource consumption (3.597567ms)
+✔ timeout, same seat, token rotation, expiry and last player cleanup (10.231609ms)
+✔ server refuses stale/future inputs and spectator actions (4.363907ms)
+✔ all ten vehicles: distance check, exclusive ownership, drive, dismount and park (45.232411ms)
+✔ dm authoritative objective and win (3.238715ms)
+✔ brawl authoritative objective and win (2.53481ms)
+✔ royale authoritative objective and win (2.875308ms)
+✔ device authoritative objective and win (17.064501ms)
+✔ control authoritative objective and win (9.645019ms)
+✔ five distinct Rapier layouts: ground, objectives, items, parking and spawns clear (4.746114ms)
+✔ door open close kick, changes in Rapier and lean near wall (3.136565ms)
+✔ grabbing, releasing, throwable collision, spray and cleanup (5.118604ms)
+✔ server material rules apply a reduced hit through glass, not a solid wall (5.323131ms)
+✔ v3 frame reuse keeps per-peer input ACKs, baseline fallback and queued bytes intact (0.499446ms)
+✔ staging refreshes on change, expires sparse baselines and restores active 32 Hz (12.388215ms)
+ℹ tests 80
+ℹ suites 0
+ℹ pass 80
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61946.345428
