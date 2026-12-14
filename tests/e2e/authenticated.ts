@@ -4,6 +4,7 @@ import { request } from 'node:https'
 import assert from 'node:assert/strict'
 import { WebSocket } from 'ws'
 import { localIdentity } from './identity.ts'
+import { verifyDatabase, verifyIssuer } from '../../apps/game-server/src/preflight.ts'
 import { serve } from '../../apps/game-server/src/server.ts'
 import { message } from '../../packages/protocol/index.ts'
 import { defaults, colliderHash, mapVersion } from '../../packages/game-config/index.ts'
@@ -101,6 +102,12 @@ async function account(token: string) {
   })
 }
 try {
+  await verifyIssuer(identity.url)
+  await verifyDatabase(db)
+  await db.exec('reset role; grant update(coins) on arena.wallets to authenticated; set role service_role')
+  await assert.rejects(verifyDatabase(db), /schema/)
+  await db.exec('reset role; revoke update(coins) on arena.wallets from authenticated; set role service_role')
+  await verifyDatabase(db)
   if (tls) proxy = await gateway(server.port)
   const expired = await peer(8, -1)
   assert.equal(expired.events.closed, 4003)
@@ -191,7 +198,7 @@ try {
   console.log(
     'PASS',
     tls ? 'HTTPS/WSS' : 'loopback',
-    'local ES256 + PGlite, expiry, renewal, identity binding, 2v2, host transfer, resume, private result and account',
+    'local ES256 + PGlite, preflight and unsafe grant rejection, expiry, renewal, identity binding, 2v2, host transfer, resume, private result and account',
   )
 } finally {
   for (const socket of sockets) socket.terminate()

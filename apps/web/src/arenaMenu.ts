@@ -1,3 +1,4 @@
+import { practiceOnly } from './config.ts'
 import { fleet, layouts, maps, weather } from '../../../packages/game-config/index.ts'
 import { $, close, dialog } from './ui.ts'
 
@@ -72,7 +73,7 @@ function plan(index: number, sky: number, practice: boolean) {
 }
 
 export function chooseArena(map: number, sky: number, apply: (map: number, sky: number) => void) {
-  const practice = import.meta.env.MODE === 'practice'
+  const practice = practiceOnly
   dialog(
     'ARENA SELECT',
     '맵 및 날씨',

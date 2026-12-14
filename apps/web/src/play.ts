@@ -32,7 +32,7 @@ import { View, type Member } from './view.ts'
 import { loadSchool } from './campus/assets.ts'
 import { renderer, canvas, switchTab, partyModels } from './render.ts'
 import { tone, music, fanfare } from './audio.ts'
-import { endpoint } from './config.ts'
+import { endpoint, practiceOnly } from './config.ts'
 type Rule = typeof defaults & { private: boolean; practice: boolean; teamSize?: 2 | 5 }
 type Stats = Pick<Player, 'id' | 'team' | 'kills' | 'deaths' | 'assists'>
 type Join = { name?: string; action?: string; weapon?: number; skin?: number; [key: string]: unknown }
@@ -353,9 +353,9 @@ async function renew(ws: WebSocket) {
 }
 async function open(g: Session, partyWs?: WebSocket) {
   const practice =
-    import.meta.env.MODE === 'practice' ? await import('./practice.ts').catch(() => null) : null
+    practiceOnly ? await import('./practice.ts').catch(() => null) : null
   if (game !== g) return
-  if (import.meta.env.MODE === 'practice' && !practice) {
+  if (practiceOnly && !practice) {
     game = undefined
     g.arena.free()
     g.view.dispose()
@@ -743,7 +743,7 @@ export async function connect(opts: Join, launch = false) {
 }
 function input(g: Session, now: number) {
   if (g.ended || !g.socket) return
-  if (import.meta.env.MODE !== 'practice' && g.socket.readyState <= 1) {
+  if (!practiceOnly && g.socket.readyState <= 1) {
     const state = g.watch.check(now)
     if (state === 'expired') g.socket.close()
     if (state === 'probe' && g.token && !g.reconnect && g.socket.bufferedAmount <= 8192) {
@@ -1129,7 +1129,7 @@ export function renderMatch(t: number, dt: number, fps: number) {
   $('#compass').textContent =
     '· · ' + ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW', 'N'][Math.round(deg / 45)] + ' ' + deg + '° · ·'
   $('#net').textContent = prefs.net
-    ? (import.meta.env.MODE === 'practice' ? '연습　' : g.ping + ' MS　') + fps + ' FPS'
+    ? (practiceOnly ? '연습　' : g.ping + ' MS　') + fps + ' FPS'
     : ''
   if (t >= g.noticeUntil) $('#notice').textContent = ''
 }

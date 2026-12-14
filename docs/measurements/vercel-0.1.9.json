@@ -1,0 +1,56 @@
+{
+  "url": "https://crossline-multiplayer.vercel.app/",
+  "version": "0.1.9",
+  "verifiedBy": "Vercel connector",
+  "state": "READY",
+  "files": 158,
+  "matchedSha1": 158,
+  "gameServerConfigured": false,
+  "authConfigured": false,
+  "checks": {
+    "index.html": {
+      "http": 200,
+      "type": "text/html; charset=utf-8"
+    },
+    "deployment.json": {
+      "http": 200,
+      "type": "application/json; charset=utf-8"
+    },
+    "assets/basis_transcoder-VXdx5NbI.wasm": {
+      "http": 200,
+      "type": "application/wasm"
+    },
+    "assets/dist-BLm7Vzq0.js": {
+      "http": 200,
+      "type": "application/javascript; charset=utf-8"
+    },
+    "assets/index-B5F1-Rr8.js": {
+      "http": 200,
+      "type": "application/javascript; charset=utf-8"
+    },
+    "assets/index-BVwJW9kl.css": {
+      "http": 200,
+      "type": "text/css; charset=utf-8"
+    },
+    "assets/practice-Biw9zSYw.js": {
+      "http": 200,
+      "type": "application/javascript; charset=utf-8"
+    },
+    "assets/protocol-Ddct5LNV.js": {
+      "http": 200,
+      "type": "application/javascript; charset=utf-8"
+    },
+    "campus.png": {
+      "http": 200,
+      "type": "image/png"
+    },
+    "maple.ktx2": {
+      "http": 200,
+      "type": "image/ktx2"
+    },
+    "bear.glb": {
+      "http": 200,
+      "type": "model/gltf-binary"
+    }
+  }
+}

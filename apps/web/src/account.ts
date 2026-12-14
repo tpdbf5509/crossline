@@ -1,4 +1,5 @@
-import { apiUrl } from './config.ts'
+import { checkProvider } from './deployment.ts'
+import { apiUrl, practiceOnly, expectedAuth } from './config.ts'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { paintKeys, paints } from '../../../packages/game-config/index.ts'
 import { setPaint } from './render.ts'
@@ -7,10 +8,15 @@ import { $, dialog, toast, prefs, close } from './ui.ts'
 let client: SupabaseClient | undefined
 let required = false
 export const configuration = (async () => {
-  if (import.meta.env.MODE === 'practice') return
-  const res = await fetch(apiUrl('/api/config'), { cache: 'no-store' })
+  if (practiceOnly) return
+  const res = await fetch(apiUrl('/api/config'), {
+    cache: 'no-store',
+    redirect: 'error',
+    signal: AbortSignal.timeout(7500),
+  })
   if (!res.ok) throw Error()
   const { url, key } = await res.json()
+  if (expectedAuth) checkProvider(expectedAuth, url, key)
   if (!url) return
   required = true
   if (location.protocol !== 'https:') throw Error()
@@ -128,6 +134,7 @@ async function api(body: object): Promise<Data> {
   if (!token) throw Error()
   const res = await fetch(apiUrl('/api/account'), {
     method: 'POST',
+    redirect: 'error',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
     body: JSON.stringify(body),
   })

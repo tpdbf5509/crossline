@@ -16,7 +16,7 @@ import {
   mapVersion,
   type LiveMode,
 } from '../../../packages/game-config/index.ts'
-import { endpoint, apiUrl } from './config.ts'
+import { endpoint, apiUrl, practiceOnly, pending, badSettings } from './config.ts'
 import { message } from '../../../packages/protocol/index.ts'
 import { connect, renderMatch } from './play.ts'
 
@@ -34,9 +34,9 @@ function refresh() {
   $('#place').textContent = maps[map]
   $('#weather').textContent = weather[sky]
   $('#mode h1').style.fontSize = idx === 4 ? '4rem' : ''
-  $('#english').textContent = import.meta.env.MODE === 'practice' ? 'PRACTICE RANGE' : en[idx]
+  $('#english').textContent = practiceOnly ? 'PRACTICE RANGE' : en[idx]
   $('#size').textContent = [1, 2, 3].includes(idx) ? 'SOLO' : '5 VS 5'
-  $('#mode h1').textContent = import.meta.env.MODE === 'practice' ? '개인 사격장' : modes[idx]
+  $('#mode h1').textContent = practiceOnly ? '개인 사격장' : modes[idx]
   $('#sound').dataset.icon = prefs.sound ? 'volume' : 'mute'
   icons()
   save()
@@ -253,8 +253,13 @@ async function status() {
     $('#status').innerHTML = '<i></i>게임 서버 오프라인'
   }
 }
-if (import.meta.env.MODE === 'practice') {
-  $('#status').textContent = '개인 연습 전용 · 멀티플레이 서버 미연결'
+if (practiceOnly) {
+  $('#status').textContent = badSettings
+    ? '연결 설정 오류 · 개인 연습 가능'
+    : pending
+      ? '전용 서버 준비 중 · 개인 연습 가능'
+      : '개인 연습 전용 · 멀티플레이 서버 미연결'
+  if (pending && invitedCode) toast('전용 서버가 연결된 후 초대 링크를 다시 열어 주세요.')
   for (const id of ['#party', '#create', '#join', '#size']) $(id).hidden = true
   $('#english').textContent = 'PRACTICE RANGE'
   $('#mode h1').textContent = '개인 사격장'

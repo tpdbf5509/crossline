@@ -4,6 +4,10 @@ import { warmup } from './warmup.ts'
 import { VERSION, HZ, SNAP_EVERY } from '../../../packages/game-config/index.ts'
 
 async function main() {
+  if (process.argv.includes('--check')) {
+    const { preflight } = await import('./preflight.ts')
+    return preflight()
+  }
   await warmup()
   const server = await serve(env.port, env.origins, {
     serveWeb: env.serveWeb && !process.argv.includes('--dedicated'),

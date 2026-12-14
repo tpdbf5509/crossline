@@ -440,11 +440,12 @@
 | MP-004 | 0.1.6 | 방장 이탈 후 방 유지 및 권한 이전 | apps/game-server/src/room.ts | tests/integration/rooms.test.ts · tests/e2e/custom.ts · tests/e2e/release.ts | 검증 완료 |
 | MP-005 | 0.1.6 | 프론트와 전용 서버의 주소 분리, 환경변수 전환 | apps/web/src/config.ts · apps/game-server/src/config.ts | tests/e2e/custom.ts · tests/integration/dedicated.test.ts | 검증 완료 |
 | MP-006 | 0.1.6 | 프록시 뒤 HTTPS·WSS와 출처 허용 목록 | apps/game-server/src/server.ts · deploy/Caddyfile | tests/integration/dedicated.test.ts · tests/load/gateway.ts · tests/e2e/custom.ts | 검증 완료 |
-| MP-007 | 0.1.6 | Vercel 정적 멀티플레이 웹과 독립 VM의 실환경 통합 | deploy/vercel.static.json · docs/DEDICATED.md | TEST_PLAN.md | 외부 설정 필요 |
+| MP-007 | 0.1.6 | Vercel 정적 멀티플레이 웹과 독립 VM의 실환경 통합 | scripts/stage.ts · apps/web/src/deployment.ts · docs/DEPLOYMENT.md | tests/e2e/custom.ts · tests/e2e/stage.ts | 외부 설정 필요 |
 | MP-008 | 0.1.6 | Linux ARM64 실기 검증 및 장애 자동 재시작 | deploy/crossline.service | systemd-analyze verify · TEST_PLAN.md | 외부 설정 필요 |
 | MP-009 | 0.1.6 | 실제 친구들과 다른 회선에서 2대2·5대5 완주 | apps/game-server/src/server.ts · apps/web/src/play.ts | TEST_PLAN.md | 외부 설정 필요 |
 
 ## 판정 범위
+- 0.1.9는 Vercel 정적 웹 배포와 로컬 연결만 검증했다. MP-007~009와 DB-001~006에는 실제 외부 환경이 더 필요하다.
 - 0.1.8에서는 SEC-001·002, NET-023 및 MP-001~006에 로컬 서명과 세션 갱신 시험을 추가했다. 실제 공급자와 세션 철회 시험이 남아 SEC-002를 구현 중으로 유지한다.
 - 0.1.7에서 기존 MP-001~006의 로컬 시험에 실제 Caddy, 별도 출처의 HTTPS·WSS, 배포 예시 보안 헤더, 설치된 전용 패키지를 추가했다. MP-007~009는 운영 VM, ARM64 및 실사용자 환경이 남아 있다. OPS-015 및 NET-013·015에는 구간 계측과 기준 프레임 재사용 검증을 추가했다. 같은 요구사항을 추가 집계하지 않는다.
 - MP-001~006, ROOM-005·006·012, OPS-012·015의 0.1.6 검증은 로컬 가상 참가자와 두 Chromium 컨텍스트, 테스트 TLS 릴레이 및 Node 자식 프로세스에서 확인한 범위다. 방장 권한은 비공개 방의 준비·시작·팀 교환·감독·일시 정지·이탈 승계에 한정한다. 실서비스 인증과 Caddy 배포, 장기 운영을 포함하지 않는다.

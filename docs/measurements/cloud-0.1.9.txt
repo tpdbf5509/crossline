@@ -1,0 +1,6 @@
+Cloud pending 5 maps, 4 skies, downtown at sunset, lobby, pointer lock, ADS, ammo and exit passed
+PASS HTTPS/WSS 2 v 2 cloud client local SDK login + JWT renewal two browsers, invite, move/swap, ready, lock, pause, reconnect, host transfer
+PASS HTTPS/WSS 5 v 5 cloud client local SDK login + JWT renewal two browsers, invite, move/swap, ready, lock, pause, reconnect, host transfer
+PASS HTTPS/WSS local ES256 + PGlite, preflight and unsafe grant rejection, expiry, renewal, identity binding, 2v2, host transfer, resume, private result and account
+PASS standalone package 0.1.9 WSS 2v2, host handoff, reconnect, interval timing and clean shutdown
+PASS isolated staging: missing, partial, insecure and complete settings, matching Caddy, CSP and API origins

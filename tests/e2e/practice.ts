@@ -1,6 +1,7 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
+const cloud = process.argv.includes('--cloud')
 const b = await chromium.launch({
   executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
   args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
@@ -17,9 +18,18 @@ try {
       errors.push('unexpected request')
       return r.abort()
     }
-    return r.fulfill({ path: resolve('apps/web/dist-practice', pathname.slice(1) || 'index.html') })
+    return r.fulfill({
+      path: resolve(
+        cloud ? 'apps/web/dist-cloud' : 'apps/web/dist-practice',
+        pathname.slice(1) || 'index.html',
+      ),
+    })
   })
   await p.goto('https://practice.test/')
+  if (cloud) {
+    await p.waitForSelector('#status:text("전용 서버 준비 중")')
+    assert(!(await p.isVisible('#create')) && !(await p.isVisible('#join')))
+  }
   await p.click('#options')
   await p.fill('[data-pref=lookSpeed]', '0.375')
   await p.fill('[data-pref=ads]', '65')
@@ -56,7 +66,8 @@ try {
   await p.waitForSelector('#playlist')
   assert.deepEqual(errors, [])
   console.log(
-    'Static practice: 5 maps, 4 skies, downtown at sunset, lobby, pointer lock, ADS, ammo and exit passed',
+    cloud ? 'Cloud pending' : 'Static practice',
+    '5 maps, 4 skies, downtown at sunset, lobby, pointer lock, ADS, ammo and exit passed',
   )
 } finally {
   await b.close()

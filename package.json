@@ -1,7 +1,7 @@
 {
   "name": "crossline",
   "private": true,
-  "version": "0.1.8",
+  "version": "0.1.9",
   "type": "module",
   "engines": {
     "node": ">=24.0.0"
@@ -11,6 +11,7 @@
     "packages/*"
   ],
   "scripts": {
+    "build:cloud": "npm run check && node scripts/licenses.mjs && vite build apps/web --mode cloud --outDir dist-cloud && node scripts/stage.ts",
     "build:practice": "npm run check && node scripts/licenses.mjs && vite build apps/web --mode practice --outDir dist-practice",
     "check": "tsc --noEmit",
     "build": "npm run check && node scripts/licenses.mjs && vite build apps/web",

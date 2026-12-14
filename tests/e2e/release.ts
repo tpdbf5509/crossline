@@ -1,5 +1,5 @@
 // Run against an extracted, npm ci-installed server release, never the checkout.
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { createServer } from 'node:net'
@@ -15,6 +15,13 @@ assert(process.argv[2], 'Pass the extracted CROSSLINE server directory')
 const cwd = resolve(process.argv[2])
 const pkg = JSON.parse(await readFile(resolve(cwd, 'package.json'), 'utf8'))
 assert.equal(pkg.name, 'crossline-dedicated')
+const check = spawnSync(
+  process.execPath,
+  ['--experimental-transform-types', 'apps/game-server/src/main.ts', '--dedicated', '--check'],
+  { cwd, env: {}, timeout: 10000, encoding: 'utf8' },
+)
+assert.equal(check.status, 1)
+assert(check.stderr.includes('"stage":"environment"') && !check.stdout.includes('listening'))
 const probe = createServer()
 probe.listen(0, '127.0.0.1')
 await once(probe, 'listening')

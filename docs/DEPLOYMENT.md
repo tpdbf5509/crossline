@@ -1,5 +1,24 @@
 # 개발 배포 준비 기록
 
+## 0.1.9 · 2026-12-14 · 클라이언트 배포와 남은 연결
+
+[멀티플레이 웹](https://crossline-multiplayer.vercel.app/)은 기존 [사격장](https://crossline-practice.vercel.app/)과 별도 Vercel 프로젝트다. HTTPS 주소가 있어도 전용 게임 서버는 별도로 필요하다. 현재 deployment.json은 두 주소 모두 null이고 개인 연습만 열린다. 배포 READY와 158개 파일의 SHA-1 일치, Vercel 커넥터를 통한 [11개 경로 HTTP 200](measurements/vercel-0.1.9.json)을 확인했다. 비로그인 외부 회선은 추가 검증한다.
+
+### 사용량과 계정 조건
+
+- Oracle Cloud 계정이 아직 없다. [Oracle 무료 가입](https://www.oracle.com/kr/cloud/free/)과 본인 확인은 계정 소유자가 담당한다. 무료 자원, 지역 재고, 부팅 볼륨, 전송량, 공인 IP, 유휴 자원 회수 조건을 콘솔에서 확인한다. 임시 체험 크레딧에 의존하거나 과금 전환을 선택하지 않는다. 공식 FAQ 요청은 HTTP 403으로 거부됐고 현재 환경의 네트워크 허용 범위를 확대할 수 없었다. 숫자나 비용을 확정하지 않았다.
+- 연결된 Supabase Free 조직에 활성 프로젝트 2개가 있다. 두 프로젝트 모두 이 게임 전용이 아니다. [공식 무료 정책](https://supabase.com/docs/guides/platform/billing-on-supabase)에 따르면 소유자·관리자인 조직 전체에서 무료 프로젝트 2개까지 허용되며 중지된 프로젝트는 제외된다. 조직만 추가해도 한도가 늘지 않는다. 기존 프로젝트를 수정 또는 중지하지 않았다. 전용 프로젝트가 확보될 때까지 영구 데이터 연동을 보류한다.
+- 사격장 배포 당시 Hobby 계정 기록이 있다. 이번에 정적 파일 12,971,525바이트만 올렸다. 함수·유료 기능을 설정하지 않았다. 현재 Vercel 팀의 요금제와 잔여 월간 할당량은 연결 도구에서 확인되지 않았다. 장기 운영비 0원은 미검증이다.
+
+### 실서비스 연결 순서
+
+1. 무료 Linux VM과 관리 가능한 게임용 DNS 이름, 독립 Supabase 개발 프로젝트를 확보한다. 관리 접속은 제한한 경로만 허용한다. 프로젝트의 비대칭 JWT, 인증 공급자와 허용 리디렉션에 웹 주소를 설정한다. [DB 설계](../DATABASE_SCHEMA.md)와 [스키마](../supabase/schema.sql)를 검토한다. 기존 서비스에 적용하지 않는다.
+2. 새 VM에서 [패키지 설치](../deploy/README.md)를 따른다. 전용 압축본 SHA-256은 `04a0809f2a0b9d70822ea80d9417fc423fee8fad653bda7c7413c102f73adffd`이다. 게임 서버의 공개 주소, 웹 출처 및 Supabase 주소가 정해지면 웹 빌드 프로세스에 WEB_ORIGIN, VITE_GAME_SERVER_URL, SUPABASE_URL을 설정한다. WEB_ORIGIN은 https://crossline-multiplayer.vercel.app 이다. 셋 모두 HTTPS 출처이며 경로·슬래시·공백이 없어야 한다. 동작하는 주소를 확인하기 전에는 연결 설정을 공개하지 않는다.
+3. 저장소에서 `npm run build`, `npm run build:cloud`, `npm run scan`을 순서대로 실행한다. 세 변수를 모두 생략하면 서버 대기 빌드다. 일부만 넣으면 실패한다. 연결 빌드는 dist/host 아래 Caddyfile과 server.env.example도 생성한다. 서버 전용 설정의 빈 값은 VM의 제한된 환경 파일에서만 채운다. 서버 포트는 루프백에 둔다. 비밀값과 DB 주소는 프론트엔드나 채팅에 넣지 않는다.
+4. 서버 패키지에서 운영 환경변수를 주입한 상태로 `npm start -- --check`를 실행한다. 검사 통과 후 Caddy의 공인 인증서와 systemd 구동을 확인한다. 허용된 웹 출처에서 /health의 버전 4, /api/config의 인증 호스트 일치와 /ws의 공인 WSS 연결을 확인한다. 승인된 HTTPS 경로만 공개한다. HTTP 포트와 DB는 외부에 열지 않는다.
+5. apps/web/dist-cloud 내용만 기존 멀티플레이 프로젝트 루트로 배포한다. deployment.json과 index.html 및 vercel.json의 CSP를 함께 갱신해야 한다. 배포 검증에 실패하면 기존 대기 빌드로 복구한다. 같은 Supabase 프로젝트에서 게스트·이메일 로그인과 실제 저장을 확인한다.
+6. 서로 다른 회선에서 4명, 이어 10명이 비공개 방 초대 → 준비 → 팀 교환 → 시작 → 방장 이탈·복귀 → 경기 종료를 확인한다. 참가자별 점수, 중복 저장과 비공개 보상 미지급을 점검한다. 계정 식별자와 초대 코드를 남기지 않는다. 실사용자 결과는 가상 시험과 분리해 기록한다.
+
 ## 0.1.8 · 계정 경로를 포함한 로컬 시험
 
 Vercel에서 기존 CROSSLINE 프로젝트를 확인했다. 팀에 등록된 별도 도메인이나 이름에 CROSSLINE이 들어간 연결 Supabase 프로젝트는 찾지 못했다. 다른 DNS 제공자나 다른 명칭의 프로젝트 존재 여부는 확인할 수 없다. Oracle 공식 무료 리소스 안내와 한국어 무료 소개 페이지 모두 이 환경에서 HTTP 403을 반환했다. 한국 리전 용량과 무료 제공 범위는 미확인이다. 운영 설정을 바꾸거나 리소스를 생성하지 않았다.

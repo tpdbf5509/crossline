@@ -1,5 +1,11 @@
 # 검증 계획
 
+## 0.1.9 · 클라우드 클라이언트
+
+- `npm run build:cloud` 후 `node --import tsx tests/e2e/practice.ts --cloud`로 미연결 안내, 외부 소켓 0건 및 사격장 입장·복귀를 검사한다. `node tests/e2e/stage.ts`는 임시 디렉터리에서 설정 누락·부분 입력·평문·정상 조합을 검사한다.
+- CADDY_BIN과 CHROMIUM을 설정한 뒤 `npm run test:custom -- --gateway --auth --cloud`를 실행하고 이어서 --five를 추가해 반복한다. 연결된 시험용 설정을 사용하며 JS 및 API는 각각 별도 출처다. `npm run test:auth -- --gateway`는 로컬 JWKS와 DB 권한 검사, 잘못된 재화 쓰기 권한 거부를 포함한다. 실회원과 실서비스를 사용하지 않는다.
+- 패키지의 tests/e2e/release.ts 시험은 잘못된 운영 환경에서 --check 실패를 먼저 확인한 뒤 독립 프로세스의 WSS로 검증한다. [결과](docs/measurements/cloud-0.1.9.txt)와 [회귀 시험](docs/measurements/regression-0.1.9.txt)을 참고한다.
+
 ## 0.1.8 · 계정 연결과 커스텀 경기
 
 - `npm test`에 별도 프로세스의 인증 회귀 시험이 포함된다. `npm run test:auth -- --gateway`는 동일한 시나리오를 Caddy의 HTTPS·WSS로 실행한다. 미입력 만료, DB에서 철회된 세션의 갱신·API 거부, 다른 사용자·세션 갱신과 동일 토큰 재전송 거부, 중복 입장, 방장 승계, 재접속, 기록 및 비공개 보상 제외를 확인한다. 5초 카운트다운 후 결과 검증을 위해 시험 코드에서 남은 시간을 2틱으로 설정한다.

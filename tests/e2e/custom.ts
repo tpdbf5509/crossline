@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises'
 import { build, preview } from 'vite'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { WebSocket } from 'ws'
 import { chromium, type Page } from 'playwright'
 import { serve } from '../../apps/game-server/src/server.ts'
@@ -13,11 +13,13 @@ import { colliderHash, defaults, mapVersion } from '../../packages/game-config/i
 import { message } from '../../packages/protocol/index.ts'
 
 const size = process.argv.includes('--five') ? 5 : 2
+const cloud = process.argv.includes('--cloud')
 const tls = process.argv.includes('--gateway')
 const origin = (tls ? 'https' : 'http') + '://127.0.0.1:3013'
 const identity = process.argv.includes('--auth')
   ? await (await import('./identity.ts')).localIdentity()
   : undefined
+if (cloud) assert(identity, 'Cloud requires --auth --gateway')
 if (identity) assert(tls, 'Use --auth with --gateway')
 let nextUser = 0
 const server = await serve(3014, [origin], { serveWeb: false, tlsProxy: tls })
@@ -30,10 +32,16 @@ async function setup() {
   process.env.VITE_GAME_SERVER_URL = api
   const web = {
     root: 'apps/web',
+    mode: cloud ? 'cloud' : 'production',
     logLevel: 'error' as const,
     build: { outDir: '../../test-results/custom-dist', emptyOutDir: false },
   }
   await build(web)
+  if (cloud)
+    await writeFile(
+      'test-results/custom-dist/deployment.json',
+      JSON.stringify({ game: api, auth: identity!.url }),
+    )
   const headers: Record<string, string> = {}
   if (proxy) {
     const template = JSON.parse(await readFile('deploy/vercel.static.json', 'utf8'))
@@ -238,6 +246,7 @@ try {
     size,
     'v',
     size,
+    cloud ? 'cloud client' : 'default client',
     identity ? 'local SDK login + JWT renewal' : 'local guest',
     'two browsers, invite, move/swap, ready, lock, pause, reconnect, host transfer',
   )

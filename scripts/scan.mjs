@@ -26,6 +26,7 @@ function walk(dir) {
 }
 if (!existsSync('apps/web/dist/index.html')) throw Error('build first')
 walk('apps/web/dist')
+if (existsSync('apps/web/dist-cloud')) walk('apps/web/dist-cloud')
 if (existsSync('apps/web/dist-practice')) walk('apps/web/dist-practice')
 const failures = new Set()
 for (const file of files) {
