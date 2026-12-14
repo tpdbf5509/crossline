@@ -1,5 +1,7 @@
 # CROSSLINE · 로컬 멀티플레이 테스트 빌드
 
+[개발 지침](AGENTS.md) · [디자인 지침](DESIGN_GUIDE.md) · [현재 개발 진행서](IMPLEMENTATION_CHECKLIST.md) · [통합 기획서](docs/COMIC_FPS_GAME_DESIGN.md)
+
 ## 0.1.9 · 멀티플레이 웹 클라이언트
 
 [웹 열기](https://crossline-multiplayer.vercel.app/) · [클라우드 연결 순서](docs/DEPLOYMENT.md)
