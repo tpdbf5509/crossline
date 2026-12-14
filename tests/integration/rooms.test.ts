@@ -239,3 +239,159 @@ test('practice honors an allowed arena and weather and rejects invalid maps', as
     await s.close()
   }
 })
+
+for (const size of [2, 5])
+  test(
+    'fixed private ' + size + 'v' + size + ' team authority, countdown, recovery and synchronized finish',
+    async () => {
+      const s = await serve(0, [origin])
+      const clients: Awaited<ReturnType<typeof client>>[] = []
+      try {
+        const a = await client(s.port)
+        clients.push(a)
+        a.send('join', { ...join, action: 'create', private: true, teamSize: size, seconds: 60, limit: 5 })
+        await until(() => a.events.welcome)
+        const { code } = a.events.welcome
+        const room = s.rooms.get(code)!
+        assert.equal(room.rules.teamSize, size)
+        const enter = { ...join, action: 'code', code }
+        const watcher = await client(s.port)
+        watcher.send('join', { ...enter, spec: true })
+        await until(() => watcher.events.welcome)
+        for (let i = 1; i < size * 2; i++) {
+          const c = await client(s.port)
+          clients.push(c)
+          c.send('join', { ...enter, name: '친구' + i })
+          await until(() => c.events.welcome)
+          c.send('ready')
+          await until(() => room.seats.get(c.events.welcome.id)?.ready)
+          if (i === 1) {
+            a.send('start')
+            a.send('team', { target: 1 })
+            await until(() => room.players.get(1)?.team === 1)
+            assert.equal(room.countdown, 0)
+            a.send('team', { target: 0 })
+            await until(() => room.players.get(1)?.team === 0)
+          }
+        }
+        await until(() => a.events.roster.prepared)
+        const spare = await client(s.port)
+        spare.send('join', enter)
+        await until(() => spare.events.error)
+        const b = clients[1]
+        const swap = { target: 1, other: b.events.welcome.id }
+        for (const c of [b, watcher]) {
+          c.send('swap', swap)
+          c.send('start')
+          c.send('ping', { t: 1 })
+          await until(() => c.events.pong)
+          assert.equal(room.countdown, 0)
+          assert.equal(room.players.get(1)?.team, 0)
+        }
+        a.send('team', { target: 1 })
+        a.send('swap', swap)
+        await until(() => room.players.get(1)?.team === 1 && room.players.get(swap.other)?.team === 0)
+        assert.equal(room.prepared, false)
+        assert.equal(room.seats.get(swap.other)?.ready, false)
+        b.send('ready')
+        await until(() => a.events.roster.prepared && a.events.roster.seats[0].team === 1)
+        a.send('start')
+        await until(() => room.countdown)
+        b.ws.terminate()
+        await until(() => !room.countdown && !room.prepared)
+        const replacement = await client(s.port)
+        clients[1] = replacement
+        replacement.send('resume', { code, token: b.events.welcome.token })
+        await until(() => replacement.events.welcome)
+        assert.equal(room.players.get(swap.other)?.team, 0)
+        assert(!room.prepared)
+        replacement.send('ready')
+        await until(() => room.prepared)
+        a.send('start')
+        await until(() => clients.every((c) => c.events.start && c.frame?.phase === 1), 8000)
+        assert.equal([...room.players.values()].filter((p) => p.team === 0).length, size)
+        assert.equal(room.players.size, size * 2)
+        assert(!room.rewardable)
+        a.send('swap', swap)
+        a.send('pause')
+        await until(() => room.paused)
+        assert.equal(room.players.get(1)?.team, 1)
+        room.state.time = 5 // fast-forward only the end of the round
+        a.send('pause')
+        await until(() => clients.every((c) => c.events.result) && watcher.events.result)
+        for (const c of clients) assert.deepEqual(c.events.result, watcher.events.result)
+        assert.equal(a.events.result.stats.length, size * 2)
+      } finally {
+        await s.close()
+      }
+    },
+  )
+
+test('custom size validation and host succession', async () => {
+  const s = await serve(0, [origin])
+  try {
+    const a = await client(s.port)
+    const guest = await client(s.port)
+    const make = { ...join, action: 'create', private: true, teamSize: 2 }
+    for (const bad of [
+      { teamSize: 3 },
+      { teamSize: '2' },
+      { private: false },
+      { action: 'quick' },
+      { mode: 'dm' },
+    ]) {
+      delete a.events.error
+      a.send('join', { ...make, ...bad })
+      await until(() => a.events.error)
+    }
+    assert.equal(s.rooms.size, 0)
+    a.send('join', make)
+    await until(() => a.events.welcome)
+    guest.send('join', { ...join, action: 'code', code: a.events.welcome.code })
+    await until(() => guest.events.welcome)
+    a.send('leave')
+    await until(() => guest.events.roster.host === guest.events.welcome.id)
+    guest.send('leave')
+    await until(() => s.rooms.size === 0)
+  } finally {
+    await s.close()
+  }
+})
+
+test('two independent 5v5 lobbies enforce 20 seats, reserve disconnected host and rotate control', async () => {
+  const s = await serve(0, [origin], { serveWeb: false })
+  try {
+    const hosts = []
+    for (let i = 0; i < 2; i++) {
+      const host = await client(s.port)
+      hosts.push(host)
+      host.send('join', { ...join, action: 'create', private: true, teamSize: 5 })
+      await until(() => host.events.welcome)
+      for (let j = 0; j < 9; j++) {
+        const guest = await client(s.port)
+        guest.send('join', { ...join, action: 'code', code: host.events.welcome.code })
+        await until(() => guest.events.welcome)
+      }
+    }
+    const [first, second] = [...s.rooms.values()]
+    assert.notEqual(first.code, second.code)
+    assert.equal(s.status().seats, 20)
+    const { token, code } = hosts[0].events.welcome
+    hosts[0].ws.terminate()
+    await until(() => s.status().reserved === 1)
+    assert.equal(first.host, 2)
+    assert.equal(second.host, 1)
+    const extra = await client(s.port)
+    extra.send('join', { ...join, action: 'code', code, spec: true })
+    await until(() => extra.events.error)
+    assert.match(extra.events.error.reason, /서버 정원/)
+    extra.send('resume', { code, token })
+    await until(() => extra.events.welcome)
+    assert.equal(extra.events.welcome.id, 1)
+    assert.equal(first.host, 2)
+    assert.equal(s.status().reserved, 0)
+    assert.equal(s.status().rooms, 2)
+  } finally {
+    await s.close()
+  }
+})

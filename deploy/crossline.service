@@ -1,0 +1,32 @@
+[Unit]
+Description=CROSSLINE dedicated game server
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=120
+StartLimitBurst=6
+
+[Service]
+Type=simple
+User=crossline
+Group=crossline
+WorkingDirectory=/opt/crossline
+EnvironmentFile=/etc/crossline/server.env
+ExecStart=/usr/bin/env node --experimental-transform-types apps/game-server/src/main.ts
+Restart=on-failure
+RestartSec=4s
+TimeoutStopSec=30s
+KillSignal=SIGTERM
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

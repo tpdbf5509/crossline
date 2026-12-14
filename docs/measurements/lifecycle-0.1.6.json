@@ -1,0 +1,33 @@
+{
+  "iterations": 40,
+  "rssMB": [
+    236.187648,
+    305.000448,
+    306.7904,
+    321.732608,
+    332.087296,
+    342.441984,
+    275.78368,
+    275.914752
+  ],
+  "resume": [
+    {
+      "sec": 5,
+      "restored": true
+    },
+    {
+      "sec": 30,
+      "restored": true
+    },
+    {
+      "sec": 59,
+      "restored": true
+    },
+    {
+      "sec": 61,
+      "restored": false
+    }
+  ],
+  "rooms": 0,
+  "connections": 0
+}

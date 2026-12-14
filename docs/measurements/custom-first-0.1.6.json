@@ -1,0 +1,77 @@
+{
+  "users": 20,
+  "custom": true,
+  "seconds": 45,
+  "frames": 28800,
+  "bad": 0,
+  "disconnected": 0,
+  "rx": 11787.9411,
+  "tx": 1163.6889,
+  "rtt": {
+    "n": 1800,
+    "mean": 1.0034,
+    "p95": 2.0837,
+    "p99": 46.1372,
+    "max": 59.9372,
+    "over": 20
+  },
+  "jitter": {
+    "n": 1780,
+    "mean": 1.6198,
+    "p95": 2.8131,
+    "p99": 54.4527,
+    "max": 59.7217,
+    "over": 40
+  },
+  "memory": [
+    298.8524
+  ],
+  "warmupMs": 468.5494,
+  "ticks": 3206,
+  "dropped": 2,
+  "times": {
+    "n": 3206,
+    "mean": 1.0214,
+    "p95": 2.5046,
+    "p99": 5.2176,
+    "max": 29.0714,
+    "over": 4
+  },
+  "delays": {
+    "n": 3206,
+    "mean": 0.9491,
+    "p95": 1.2292,
+    "p99": 6.037,
+    "max": 92.7328,
+    "over": 24
+  },
+  "loopP95": 11.0674,
+  "connections": 20,
+  "rooms": 2,
+  "duration": 44.9934,
+  "hz": 63.9649,
+  "cpuPercent": 12.894,
+  "rssMB": 300.5563,
+  "objects": [
+    {
+      "players": 10,
+      "tick": 3206,
+      "score": [
+        4,
+        4
+      ],
+      "broken": 6,
+      "projectiles": 0
+    },
+    {
+      "players": 10,
+      "tick": 3206,
+      "score": [
+        1,
+        2
+      ],
+      "broken": 5,
+      "projectiles": 0
+    }
+  ]
+}

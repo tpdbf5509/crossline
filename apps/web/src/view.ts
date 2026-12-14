@@ -24,6 +24,7 @@ import {
 import { dir, type Arena, eye, height, type Player, type XYZ } from '../../../packages/simulation/index.ts'
 import { tone, shoot, listener } from './audio.ts'
 export type Member = {
+  team?: number
   id: number
   paint: number
   name: string

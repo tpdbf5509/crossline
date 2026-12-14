@@ -1,5 +1,11 @@
 # CROSSLINE · 로컬 멀티플레이 테스트 빌드
 
+## 0.1.6 · 친구 커스텀 경기와 독립 서버
+
+[실행 및 서버 분리 안내](docs/DEDICATED.md) · [2대2 대기실](docs/screens/custom-2v2-0.1.6.png) · [5대5 대기실](docs/screens/custom-5v5-0.1.6.png) · [서버 측정](PERFORMANCE_REPORT.md) · [검증 절차](TEST_PLAN.md)
+
+Node 24에서 `npm ci`와 `npm run dev`를 실행하고 http://127.0.0.1:3000 을 연다. 방 만들기에서 비공개 팀 데스매치 2대2 또는 5대5를 선택한다. 네 창 또는 열 창을 직접 띄우기 어려우면 `npm run test:custom` 또는 `npm run load:custom`으로 가상 참가자를 연결한다. 기존 개인 사격장 주소는 멀티플레이와 연결되지 않았다. 운영 서버는 아직 배포하지 않았다.
+
 ## 0.1.5 · 로컬 개발판
 
 브라우저의 일시 정지로 연결이 끊기던 경우와 실제 서버 무응답을 구분한다. 캠퍼스의 조명 계산에 필요하지 않은 표면 분할도 줄였다. [성능과 한계](PERFORMANCE_REPORT.md) · [재현 절차](TEST_PLAN.md) · [체육관](docs/screens/campus-0.1.5/court.png) · [교실](docs/screens/campus-0.1.5/class.png) · [창밖](docs/screens/campus-0.1.5/window.png)

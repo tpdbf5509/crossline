@@ -1,5 +1,12 @@
 # 검증 계획
 
+## 0.1.6 · 독립 서버와 친구 경기
+
+1. Node 24, OpenSSL, Chromium 환경에서 `npm ci`, `npm run build`, `npm run build:practice`, `npm test`를 실행한다. dedicated.test.ts는 일회성 메모리 인증서로 로컬 HTTPS·WSS 연결을 검증한다. 실제 인증서와 계정은 사용하지 않는다.
+2. `npm run test:custom`, `npm run test:custom -- --five`로 서로 다른 웹과 게임 출처의 브라우저 대기실을 검증한다. Chromium의 연속 3D 렌더링은 멈추고 실제 UI, 타이머와 소켓을 사용한다. 관전 및 감독 권한과 정원은 별도 통합 시험으로 검사한다.
+3. `npm run lifecycle`로 방 40회 해제와 5·30·59·61초 재접속 경계를 검사한다. `npm run load:custom`과 `node --import tsx tests/load/run.ts 4 60 --warm --round`로 서버 시계 조정 없이 1분 제한 경기를 진행한다. 5초 대기 후 60초 제한으로 전원 결과 도착까지 측정하고 90초를 넘으면 실패한다. 각 방 참가자 전원의 결과 일치를 확인한다. rooms.test.ts 빠른 통합 시험은 종료 직전에 남은 시간을 5틱으로 줄인다.
+4. `node --import tsx tests/load/run.ts 20 35 --warm --custom --profile`로 긴 틱의 처리 시간을 조사한다. 실제 VM에서 Caddy 검증과 인증서 발급, systemd 재시작, 별도 네트워크의 실사용자 및 장시간 안정성 검증이 남아 있다.
+
 ## 0.1.5 · 연결 감시와 캠퍼스 그래픽 회귀
 
 1. Node 24 이상에서 `npm run build`, `npm test` 후 `node --import tsx tests/e2e/stall.ts`를 실행한다. 서버 루프백 3003을 사용한다. 경기 렌더 콜백을 정지하고 입력 타이머 직전 로컬 테스트 요청으로 메인 스레드만 12.5초 차단한다. 실제 시계와 WebSocket을 사용한다. 열린 연결, 마우스 잠금, 서버에서 확인된 이동을 검사한다.

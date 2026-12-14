@@ -1,3 +1,4 @@
+import { apiUrl } from './config.ts'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { paintKeys, paints } from '../../../packages/game-config/index.ts'
 import { setPaint } from './render.ts'
@@ -7,7 +8,7 @@ let client: SupabaseClient | undefined
 let required = false
 export const configuration = (async () => {
   if (import.meta.env.MODE === 'practice') return
-  const res = await fetch('/api/config', { cache: 'no-store' })
+  const res = await fetch(apiUrl('/api/config'), { cache: 'no-store' })
   if (!res.ok) throw Error()
   const { url, key } = await res.json()
   if (!url) return
@@ -82,6 +83,7 @@ function login() {
         return
       }
       close()
+      window.dispatchEvent(new Event('crossline-login'))
     } catch {
       toast('인증 실패 · 입력값과 계정 설정을 확인하세요.')
     }
@@ -110,7 +112,7 @@ type Data = {
 async function api(body: object): Promise<Data> {
   const token = await access()
   if (!token) throw Error()
-  const res = await fetch('/api/account', {
+  const res = await fetch(apiUrl('/api/account'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
     body: JSON.stringify(body),

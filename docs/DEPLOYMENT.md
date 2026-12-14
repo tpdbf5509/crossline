@@ -1,5 +1,9 @@
 # 개발 배포 준비 기록
 
+## 0.1.6 · 정적 웹과 상시 게임 프로세스
+
+[전용 서버 실행과 운영 안내](DEDICATED.md)를 참고한다. 로컬 교차 출처 시험을 수행했다. 기존 개인 사격장과 외부 서비스 설정은 그대로 유지한다.
+
 ## 2026-12-13 UTC · 0.1.4 실내 스카이 캠퍼스
 사용자가 기존 개인 연습 주소에 무료 정적 빌드 갱신을 승인했다. 기존 프로젝트의 [개인 사격장](https://crossline-practice.vercel.app/)에 dist-practice 파일만 반영했다. 523개 파일 사전 비밀 패턴 검사에서 탐지 0건이었다. 132개 기존 파일은 동일한 SHA-1을 재사용했고 새 파일과 변경 파일 22개를 전송했다. 준비 상태 READY와 기본 도메인이 새 배포를 가리키는 것을 확인했다. 154개 모든 배포 경로와 파일 SHA-1이 로컬 정적 빌드와 일치했다.
 
@@ -17,7 +21,7 @@ Vercel 커넥터로 HTML의 BUILD 0.1.4와 새 메인 스크립트 참조를 확
 재현은 npm ci 후 npm run build, npm run build:practice, npm run scan, node --import tsx tests/e2e/practice.ts 순이다. Vercel에는 apps/web/dist-practice 내용만 정적 루트에 올린다. 서버 키나 환경 파일을 전송하지 않는다. 로컬 전용 서버와 함께 사용하는 npm run dev는 원래 dist를 사용한다. 연습 모드는 사용자 기기에서 별도 Room을 돌리고 인증, 정산, 경기 전적, 네트워크 접속을 사용하지 않는다.
 
 ## 전용 서버 운영 준비
-전용 서버 배포, 과금 전환과 방화벽 변경은 하지 않았다. NODE_ENV=production은 명시적으로 차단되어 있다. 승인과 보안 시험 없이 이 차단을 해제하지 않는다.
+전용 서버 배포, 과금 전환과 방화벽 변경은 하지 않았다. 0.1.6의 운영 구성에는 인증·TLS·HTTPS 출처가 모두 필요하다. 승인과 보안 시험 없이 공개하지 않는다.
 
 1. 한국 리전의 [Oracle Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) 가용 여부, 회수 및 전송 비용, ARM/x64 호환성과 보안 업데이트를 실제 계정과 공식 정책으로 확인한다. 작업 환경에서 문서 접근은 HTTP 403이었다. 무료 VM 확보와 서버 실측은 미확인이다.
 2. [Vercel Hobby](https://vercel.com/docs/plans/hobby) 약관, 비상업 요건, 대역폭을 검증한다. 직접 문서 접근은 403이고 문서 커넥터는 해당 약관을 반환하지 않았다. 현재 웹은 같은 출처의 /ws 및 /api를 전제로 하므로 정적 dist만 올리면 게임이 연결되지 않는다. 초기에는 동일 호스트에 정적 파일과 WSS 프록시를 같이 배치하는 안이 적합하다.

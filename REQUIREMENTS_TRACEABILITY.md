@@ -24,14 +24,14 @@
 | ROOM-002 | 3 | 비공개 방 생성 | apps/game-server/src/server.ts · apps/game-server/src/room.ts | tests/integration/rooms.test.ts | 검증 완료 |
 | ROOM-003 | 3 | 코드 참가 | apps/game-server/src/server.ts · apps/game-server/src/room.ts | tests/integration/rooms.test.ts | 검증 완료 |
 | ROOM-004 | 3 | 자동 매칭 | apps/game-server/src/server.ts · apps/game-server/src/room.ts | tests/integration/rooms.test.ts | 검증 완료 |
-| ROOM-005 | 3 | 방장 설정·권한 | apps/game-server/src/room.ts · apps/web/src/play.ts | tests/integration/rooms.test.ts | 구현 중 |
-| ROOM-006 | 3 | 커스텀 규칙 | apps/game-server/src/room.ts · apps/web/src/play.ts | tests/integration/rooms.test.ts | 구현 중 |
+| ROOM-005 | 3 | 방장 설정·권한 | apps/game-server/src/room.ts · apps/web/src/play.ts | tests/integration/rooms.test.ts · tests/e2e/custom.ts | 검증 완료 |
+| ROOM-006 | 3 | 커스텀 규칙 | apps/game-server/src/room.ts · apps/web/src/play.ts | tests/integration/rooms.test.ts · tests/e2e/custom.ts | 검증 완료 |
 | ROOM-007 | 3 | 관전 별도 슬롯 | apps/game-server/src/server.ts · apps/game-server/src/room.ts | tests/integration/rooms.test.ts | 검증 완료 |
 | ROOM-008 | 3 | 감독 자유 카메라 | apps/web/src/play.ts · apps/game-server/src/room.ts | tests/integration/rooms.test.ts | 구현 완료 |
 | ROOM-009 | 3 | 감독 플레이어 시점 전환 | apps/web/src/play.ts · apps/game-server/src/room.ts | tests/integration/rooms.test.ts | 구현 완료 |
 | ROOM-010 | 3 | 감독 진행 제어 | apps/web/src/play.ts · apps/game-server/src/room.ts | tests/integration/rooms.test.ts | 구현 완료 |
 | ROOM-011 | 3 | 관전 조작 차단 | apps/game-server/src/server.ts · apps/game-server/src/room.ts | tests/integration/rooms.test.ts | 검증 완료 |
-| ROOM-012 | 3 | 방별 전투원 10명 제한 | apps/web/src/play.ts · apps/game-server/src/room.ts | tests/integration/rooms.test.ts | 구현 완료 |
+| ROOM-012 | 3 | 방별 전투원 10명 제한 | apps/web/src/play.ts · apps/game-server/src/room.ts | tests/integration/rooms.test.ts · tests/e2e/custom.ts | 검증 완료 |
 | ROOM-013 | 3 | 코드 복사 | apps/web/src/play.ts · apps/game-server/src/room.ts | tests/integration/rooms.test.ts | 구현 완료 |
 | ROOM-014 | 3 | 팀 배정 | apps/game-server/src/server.ts · apps/game-server/src/room.ts | tests/integration/rooms.test.ts | 검증 완료 |
 | ROOM-015 | 3 | 준비 상태 | apps/game-server/src/server.ts · apps/game-server/src/room.ts | tests/integration/rooms.test.ts | 검증 완료 |
@@ -391,10 +391,10 @@
 | OPS-009 | 15–17 | Supabase 무료 한도 확인 | docs/DEPLOYMENT.md | TEST_PLAN.md | 외부 설정 필요 |
 | OPS-010 | 15–17 | 사용량 경고·백업 | 미정 | TEST_PLAN.md | 미구현 |
 | OPS-011 | 15–17 | 상태 확인 | apps/game-server/src/server.ts | tests/e2e/run.ts | 검증 완료 |
-| OPS-012 | 15–17 | 정상 종료 | apps/game-server/src/server.ts | tests/integration/rooms.test.ts | 구현 완료 |
+| OPS-012 | 15–17 | 정상 종료 | apps/game-server/src/main.ts · apps/game-server/src/server.ts | tests/integration/dedicated.test.ts | 검증 완료 |
 | OPS-013 | 15–17 | 재배포 절차 | docs/DEPLOYMENT.md · README.md | TEST_PLAN.md | 구현 중 |
 | OPS-014 | 15–17 | 최소 포트·SSH 권한 | docs/DEPLOYMENT.md · README.md | TEST_PLAN.md | 구현 중 |
-| OPS-015 | 15–17 | 서버 관측 | apps/game-server/src/server.ts | tests/integration/rooms.test.ts | 구현 완료 |
+| OPS-015 | 15–17 | 서버 관측 | apps/game-server/src/main.ts · apps/game-server/src/server.ts | tests/integration/dedicated.test.ts | 검증 완료 |
 | OPS-016 | 15–17 | 웹 배포 · Vercel 개인 사격장 공개, 멀티플레이 미연결 | docs/DEPLOYMENT.md | tests/e2e/practice.ts | 구현 중 |
 | OPS-017 | 15–17 | 운영 및 실행 문서 | docs/DEPLOYMENT.md · README.md | TEST_PLAN.md | 구현 중 |
 | OPS-018 | 15–17 | 모노레포 및 공통 타입 | package.json · packages/ | npm run build | 검증 완료 |
@@ -431,7 +431,21 @@
 | REV-012 | 0.1.4 | 실제 로비와 인게임 변경 전후 캡처 | apps/web/src/campus/school.ts | tests/e2e/campus.mjs · docs/screens/campus-0.1.4 | 검증 완료 |
 | REV-013 | 0.1.4 | 실제 GPU와 20인 회선에서 동등한 프레임·체감 지연 | apps/web/src/campus/school.ts · packages/simulation | PERFORMANCE_REPORT.md | 구현 중 |
 
+## 0.1.6 · 친구 대전과 독립 서버
+| ID | 절 | 요구사항 | 구현 파일 | 테스트 | 상태 |
+|---|---|---|---|---|---|
+| MP-001 | 0.1.6 | 비공개 2대2 및 5대5, 정원, 준비 취소, 5초 카운트다운 | apps/game-server/src/room.ts · apps/web/src/custom.ts | tests/integration/rooms.test.ts | 검증 완료 |
+| MP-002 | 0.1.6 | 팀별 명단·빈자리·준비·초대 링크·닉네임 참가 | apps/web/src/custom.ts · apps/web/src/main.ts | tests/e2e/custom.ts | 검증 완료 |
+| MP-003 | 0.1.6 | 빈자리 이동과 방장 양 팀 교환 | apps/web/src/custom.ts · apps/game-server/src/room.ts | tests/integration/rooms.test.ts · tests/e2e/custom.ts | 검증 완료 |
+| MP-004 | 0.1.6 | 방장 이탈 후 방 유지 및 권한 이전 | apps/game-server/src/room.ts | tests/integration/rooms.test.ts · tests/e2e/custom.ts | 검증 완료 |
+| MP-005 | 0.1.6 | 프론트와 전용 서버의 주소 분리, 환경변수 전환 | apps/web/src/config.ts · apps/game-server/src/config.ts | tests/e2e/custom.ts · tests/integration/dedicated.test.ts | 검증 완료 |
+| MP-006 | 0.1.6 | 프록시 뒤 HTTPS·WSS와 출처 허용 목록 | apps/game-server/src/server.ts · deploy/Caddyfile | tests/integration/dedicated.test.ts | 검증 완료 |
+| MP-007 | 0.1.6 | Vercel 정적 멀티플레이 웹과 독립 VM의 실환경 통합 | deploy/vercel.static.json · docs/DEDICATED.md | TEST_PLAN.md | 외부 설정 필요 |
+| MP-008 | 0.1.6 | Linux ARM64 실기 검증 및 장애 자동 재시작 | deploy/crossline.service | systemd-analyze verify · TEST_PLAN.md | 외부 설정 필요 |
+| MP-009 | 0.1.6 | 실제 친구들과 다른 회선에서 2대2·5대5 완주 | apps/game-server/src/server.ts · apps/web/src/play.ts | TEST_PLAN.md | 외부 설정 필요 |
+
 ## 판정 범위
+- MP-001~006, ROOM-005·006·012, OPS-012·015의 0.1.6 검증은 로컬 가상 참가자와 두 Chromium 컨텍스트, 테스트 TLS 릴레이 및 Node 자식 프로세스에서 확인한 범위다. 방장 권한은 비공개 방의 준비·시작·팀 교환·감독·일시 정지·이탈 승계에 한정한다. 실서비스 인증과 Caddy 배포, 장기 운영을 포함하지 않는다.
 - 0.1.5의 NET-016은 루프백에서 브라우저 정지와 게임 메시지 무응답을 구분하고, 정상 소켓 유지·입력 재개·재접속과 서버의 pong 누락 정리를 확인한 범위다. 실제 GPU와 외부 회선의 프레임 지연은 REV-004·013에 남겼다.
 - 0.1.3의 ROOM-016/017은 다섯 맵과 날씨 네 가지를 표시하고 도심 노을을 저장·복원한 브라우저 시험과 전용 서버에서 건설 현장·비 입장 및 무효 맵 거부를 확인한 범위다.
 - CAM-004는 낙하 후 화면 이동과 복귀, 중복 방지, 강도 0의 단위 시험이다. CAM-005는 연습판 주행 화면과 HUD 확인을 포함한다. 음향 품질은 별도다.

@@ -55,12 +55,19 @@ function code() {
   return Array.from({ length: 7 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[randomInt(32)]).join('')
 }
 const names = /^[\p{L}\p{N}_ -]{1,14}$/u
-export async function serve(port = env.port, origins = env.origins) {
+export async function serve(
+  port = env.port,
+  origins = env.origins,
+  options: { serveWeb?: boolean; tlsProxy?: boolean } = {},
+) {
+  const serveWeb = !env.production && (options.serveWeb ?? env.serveWeb)
+  const tlsProxy = env.tlsProxy || !!options.tlsProxy
   await ready
-  if (env.production) throw Error('운영 인증 및 TLS 설정 검증 전에는 개발 서버만 실행 가능합니다.')
+
   const rooms = new Map<string, Room>(),
     parties = new Parties()
   const config = authConfig()
+  if (env.production && !config) throw Error('운영 인증이 필요합니다.')
   if (config && origins.some((s) => !s.startsWith('https://')))
     throw Error('인증 사용 시 HTTPS 출처만 허용합니다.')
   const services = config ? new Services(config) : null
@@ -76,6 +83,32 @@ export async function serve(port = env.port, origins = env.origins) {
     )
     res.setHeader('Referrer-Policy', 'no-referrer')
     const path = req.url?.split('?')[0]
+    if (tlsProxy && req.headers['x-forwarded-proto'] !== 'https') {
+      res.writeHead(403).end()
+      return
+    }
+    if (path === '/health' || path === '/api/config' || path === '/api/account') {
+      const origin = req.headers.origin
+      res.setHeader('Vary', 'Origin')
+      res.setHeader('Cache-Control', 'no-store')
+      if (origin && !origins.includes(origin)) {
+        res.writeHead(403).end()
+        return
+      }
+      if (origin) res.setHeader('Access-Control-Allow-Origin', origin)
+      if (req.method === 'OPTIONS') {
+        const method = path === '/api/account' ? 'POST' : 'GET'
+        if (!origin || req.headers['access-control-request-method'] !== method) {
+          res.writeHead(403).end()
+          return
+        }
+        res.setHeader('Access-Control-Allow-Methods', method)
+        res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, Cache-Control, Pragma')
+        res.setHeader('Access-Control-Max-Age', '600')
+        res.writeHead(204).end()
+        return
+      }
+    }
     if (services && req.method === 'POST' && path === '/api/account') {
       if (!origins.includes(req.headers.origin ?? '')) {
         res.writeHead(403).end()
@@ -132,6 +165,10 @@ export async function serve(port = env.port, origins = env.origins) {
       res.end(JSON.stringify({ ok: !closed, version: VERSION }))
       return
     }
+    if (!serveWeb) {
+      res.writeHead(404).end()
+      return
+    }
     const file = path === '/' ? 'index.html' : (path?.slice(1) ?? '')
     if (!/^(assets\/)?[\w.-]+$/.test(file) || !types[extname(file)]) {
       res.writeHead(404).end()
@@ -162,6 +199,7 @@ export async function serve(port = env.port, origins = env.origins) {
       closed ||
       ++opened > 64 ||
       req.url !== '/ws' ||
+      (tlsProxy && req.headers['x-forwarded-proto'] !== 'https') ||
       !origins.includes(req.headers.origin ?? '') ||
       ws.clients.size >= 40
     ) {
@@ -319,6 +357,13 @@ export async function serve(port = env.port, origins = env.origins) {
           !gear[m.weapon]
         )
           return reject('닉네임 또는 장비 오류')
+        if (
+          m.teamSize !== undefined &&
+          (m.action !== 'create' || m.private !== true || m.mode !== 'tdm' || ![2, 5].includes(m.teamSize))
+        )
+          return reject('비공개 팀 데스매치에서 2대2 또는 5대5를 선택하세요.')
+        if (group && m.teamSize && group.size > m.teamSize * 2)
+          return reject('파티 인원이 경기 정원보다 많습니다.')
         const spec = m.spec === true
         let r: Room | undefined
         if (m.action === 'code') {
@@ -344,6 +389,7 @@ export async function serve(port = env.port, origins = env.origins) {
             while (rooms.has(id)) id = code()
             const rules: Rules = {
               ...defaults,
+              teamSize: m.teamSize,
               map: m.map,
               mode: m.action === 'practice' ? 'tdm' : m.mode,
               seconds: m.seconds,
@@ -367,6 +413,12 @@ export async function serve(port = env.port, origins = env.origins) {
             rooms.set(r.code, r)
           }
         }
+        if (r?.rules.teamSize && !spec && !r.canJoin())
+          return reject(
+            r.state.phase
+              ? '이미 시작된 경기입니다. 관전으로 참가하세요.'
+              : '선수 정원이 찼습니다. 관전으로 참가하세요.',
+          )
         if (!r?.canJoin(spec)) return reject('해당 방에 입장할 수 없습니다.')
         room = r
         seat = r.join(socket, m.name.trim(), m.skin, m.weapon, spec, paint)
@@ -400,8 +452,8 @@ export async function serve(port = env.port, origins = env.origins) {
         }
         return
       }
-      if (['start', 'ready', 'director', 'pause'].includes(m.type))
-        return room.control(seat, m.type, m.target)
+      if (['start', 'ready', 'director', 'pause', 'team', 'swap'].includes(m.type))
+        return room.control(seat, m.type, m.target, m.other)
       reject('지원하지 않는 요청')
     })
   })
@@ -467,6 +519,18 @@ export async function serve(port = env.port, origins = env.origins) {
     rooms,
     ws,
     port: (server.address() as import('node:net').AddressInfo).port,
+    status: () => ({
+      connections: ws.clients.size,
+      rooms: rooms.size,
+      seats: count(),
+      reserved: [...rooms.values()].reduce(
+        (n, r) => n + [...r.seats.values()].filter((s) => !s.socket).length,
+        0,
+      ),
+      active: [...rooms.values()].filter((r) => r.state.phase === 1).length,
+      ticks,
+      dropped,
+    }),
     stats: () => ({
       ticks,
       dropped,

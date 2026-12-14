@@ -1,3 +1,4 @@
+import { gameOrigin } from './src/gameOrigin.ts'
 import { defineConfig } from 'vite'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -60,7 +61,15 @@ var __emval_get_module_property=`,
   return '/* Basis Universal, Apache-2.0. CROSSLINE CSP binding modification. */\n' + safe
 }
 export default defineConfig({
+  envPrefix: 'VITE_GAME_SERVER_URL',
   plugins: [
+    {
+      name: 'crossline-public-origin',
+      configResolved(config) {
+        const target = config.env.VITE_GAME_SERVER_URL
+        if (config.mode !== 'practice' && target) gameOrigin(target, 'http://localhost')
+      },
+    },
     {
       name: 'crossline-basis-bindings',
       enforce: 'pre',

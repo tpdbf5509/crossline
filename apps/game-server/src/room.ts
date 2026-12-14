@@ -34,7 +34,7 @@ import {
 } from '../../../packages/game-config/index.ts'
 import { message, rows, snapshot, type Baseline, type Info } from '../../../packages/protocol/index.ts'
 
-export type Rules = typeof defaults & { private: boolean; practice: boolean }
+export type Rules = typeof defaults & { private: boolean; practice: boolean; teamSize?: 2 | 5 }
 export type Seat = {
   paint: number
   uid?: string
@@ -117,13 +117,28 @@ export class Room {
   canJoin(spec = false) {
     if (!spec && this.rules.mode === 'royale' && this.state.phase) return false
     if (this.ending || (this.rules.practice && this.seats.size)) return false
+    if (!spec && this.rules.teamSize)
+      return !this.state.phase && this.playing.length < 2 * this.rules.teamSize
     return spec ? this.seats.size - this.playing.length < 2 : this.playing.length < ROOM_CAP
   }
   broadcast(type: string, data: object = {}) {
     const m = message(type, { ...data, eventId: ++this.event, tick: this.state.tick })
     for (const s of this.seats.values()) if (s.socket?.readyState === 1) s.socket.send(m)
   }
+  get prepared() {
+    const size = this.rules.teamSize
+    const seats = this.playing
+    return (
+      !this.state.phase &&
+      seats.length >= 2 &&
+      (!size ||
+        (seats.length === size * 2 &&
+          seats.filter((s) => this.players.get(s.id)?.team === 0).length === size)) &&
+      seats.every((s) => s.socket?.readyState === 1 && (s.id === this.host || s.ready))
+    )
+  }
   roster() {
+    if (this.rules.teamSize && !this.prepared) this.countdown = 0
     this.broadcast('roster', {
       seats: [...this.seats.values()].map(({ id, name, skin, paint, spec, ready, socket }) => ({
         id,
@@ -132,8 +147,12 @@ export class Room {
         paint,
         spec,
         ready,
+        team: this.players.get(id)?.team,
         online: !!socket,
       })),
+      prepared: this.prepared,
+      countdown: this.countdown,
+      phase: this.state.phase,
       host: this.host,
       director: this.director,
       paused: this.paused,
@@ -142,6 +161,7 @@ export class Room {
   attach(seat: Seat, socket: WebSocket) {
     const old = seat.socket
     seat.socket = socket
+    if (!seat.spec && !this.seats.get(this.host)?.socket) this.host = seat.id
     seat.token = fresh()
     seat.until = 0
     seat.ack = 0
@@ -215,12 +235,14 @@ export class Room {
     const player = this.players.get(s.id)
     if (player) this.tools.reset(player)
     s.socket = undefined
+    if (!this.state.phase) s.ready = false
     s.input.keys = 0
     s.queue = []
     s.until = now + GRACE
     if (explicit) this.remove(s)
     else {
       if (this.director === s.id || this.host === s.id) this.paused = false
+      if (this.host === s.id) this.host = this.playing.find((t) => t.socket)?.id ?? s.id
       this.roster()
     }
   }
@@ -232,7 +254,8 @@ export class Room {
     this.shots = this.shots.filter((a) => a.owner !== s.id)
     this.assists.delete(s.id)
     for (const m of this.assists.values()) m.delete(s.id)
-    if (s.id === this.host) this.host = this.playing[0]?.id ?? 0
+    if (s.id === this.host || s.id === this.director) this.paused = false
+    if (s.id === this.host) this.host = this.playing.find((t) => t.socket)?.id ?? this.playing[0]?.id ?? 0
     if (s.id === this.director) this.director = 0
     this.roster()
   }
@@ -271,18 +294,40 @@ export class Room {
     this.goals.start(this)
     for (const p of this.players.values()) this.respawn(p)
     this.broadcast('start')
+    if (this.rules.teamSize) this.roster()
   }
-  control(s: Seat, type: string, target: number) {
+  control(s: Seat, type: string, target: number, other?: number) {
     if (!this.rules.private || this.ending) return
-    if (type === 'ready' && !s.spec && !this.state.phase) s.ready = !s.ready
+    const size = this.rules.teamSize
+    if (type === 'team' || type === 'swap') {
+      if (!size || s.spec || this.state.phase || this.countdown) return
+      const first = type === 'team' ? s : this.seats.get(target)
+      const second = type === 'swap' && other !== undefined ? this.seats.get(other) : undefined
+      if (!first?.socket || first.spec) return
+      const p = this.players.get(first.id)!
+      if (type === 'swap') {
+        if (s.id !== this.host || !second?.socket || second.spec) return
+        const q = this.players.get(second.id)!
+        if (q.team === p.team) return
+        q.team = p.team
+        second.ready = false
+      } else if (
+        target !== 1 - p.team ||
+        [...this.players.values()].filter((t) => t.team === target).length >= size
+      )
+        return
+      p.team = 1 - p.team
+      first.ready = false
+      if (second) this.respawn(this.players.get(second.id)!)
+      this.respawn(p)
+    }
+    if (type === 'ready' && !s.spec && !this.state.phase && (!size || s.id !== this.host)) s.ready = !s.ready
     if (type === 'director' && this.host === s.id && this.seats.get(target)?.spec) this.director = target
     if (this.host === s.id || this.director === s.id) {
-      if (
-        type === 'start' &&
-        this.playing.length >= 2 &&
-        this.playing.every((t) => t.ready || t.id === this.host)
-      )
-        this.start()
+      if (type === 'start' && this.prepared) {
+        if (size) this.countdown ||= this.state.tick + 5 * HZ
+        else this.start()
+      }
       if (type === 'pause' && this.state.phase) this.paused = !this.paused
     }
     this.roster()
@@ -292,7 +337,7 @@ export class Room {
     s.seq = i.seq
     s.ack = i.ack
     s.last = this.state.tick
-    if (s.spec) return true
+    if (s.spec || (this.rules.teamSize && !this.state.phase)) return true
     if (s.queue.length >= 5) s.queue.shift()
     s.queue.push(i)
     return true
@@ -495,15 +540,13 @@ export class Room {
     if (p.ride) {
       const point = p.ground && this.arena.exitPoint(p, [...this.players.values()])
       if (!point) {
-        this.seats
-          .get(p.id)
-          ?.socket?.send(
-            message('error', {
-              reason: p.ground
-                ? '내릴 자리가 좁습니다. 조금 더 이동하세요.'
-                : '바닥에 닿은 뒤 내릴 수 있습니다.',
-            }),
-          )
+        this.seats.get(p.id)?.socket?.send(
+          message('error', {
+            reason: p.ground
+              ? '내릴 자리가 좁습니다. 조금 더 이동하세요.'
+              : '바닥에 닿은 뒤 내릴 수 있습니다.',
+          }),
+        )
         return
       }
       this.park(p)
@@ -617,8 +660,11 @@ export class Room {
     if (!this.paused && f.phase !== 2) {
       if (this.countdown && !f.phase && f.tick >= this.countdown) {
         this.countdown = 0
-        if (this.playing.length >= 2) this.start()
+        if (this.rules.teamSize ? this.prepared : this.playing.length >= 2) this.start()
+        else this.roster()
       }
+      // Keep waiting rooms inert. Snapshots below still acknowledge input and drive the countdown.
+      if (this.rules.teamSize && !f.phase) return this.publish()
       if (
         f.phase === 1 &&
         !this.rules.practice &&
@@ -653,6 +699,10 @@ export class Room {
       this.history.set(f.tick, new Map([...this.players].map(([id, p]) => [id, { ...p }])))
       if (this.history.size > 12) this.history.delete(this.history.keys().next().value!)
     }
+    return this.publish()
+  }
+  private publish() {
+    const f = this.state
     if (f.tick % SNAP_EVERY === 0) {
       const current = rows(this.players.values())
       this.bases.set(f.tick, current)

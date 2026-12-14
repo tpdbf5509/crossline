@@ -1044,3 +1044,113 @@ article:has(#arena-picker) {
     margin-bottom: 0.55rem;
   }
 }
+
+/* Private match staging */
+article:has(#teams) {
+  width: min(94vw, 49rem);
+  padding: 1.7rem 2rem;
+}
+article:has(#teams) h2 {
+  margin-bottom: 0.6rem;
+}
+#roomBar {
+  color: #cee1fa;
+}
+#share {
+  color: var(--yellow);
+  padding: 0.54em 1em;
+}
+#manualLink {
+  width: 100%;
+}
+#teams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1em;
+}
+#teams > div {
+  --team: #56d6ff;
+  border-top: 3px solid var(--team);
+  background: linear-gradient(145deg, #1262a25e, #11244355);
+  padding: 0.65em;
+  display: grid;
+  gap: 0.35em;
+  grid-template-columns: minmax(0, 1fr);
+}
+#teams > div + div {
+  --team: #ff7685;
+  background: linear-gradient(145deg, #982c474d, #26193055);
+}
+#teams strong {
+  font: italic 900 1.4rem var(--cond);
+  color: var(--team);
+}
+#teams .row {
+  padding: 0 0.4em 0.2em;
+}
+#moveTeam,
+#observers button:enabled {
+  color: var(--yellow);
+  font-size: 0.88em;
+}
+#teams button[data-seat],
+#teams button.empty {
+  height: 3.1em;
+  padding: 0 0.85em;
+  background: #081632b3;
+  justify-content: space-between;
+  gap: 0.4em;
+  border: 1px solid #a5ccff24;
+  border-radius: 0.22rem;
+}
+#teams button.empty {
+  background: #06102350;
+  color: #94acc8;
+  border-style: dashed;
+  justify-content: center;
+  font-size: 0.95rem;
+}
+#teams button.chosen,
+#teams button[data-seat]:enabled:hover {
+  border-color: var(--yellow);
+  background: #ffdf2418;
+}
+#teams span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#teams small {
+  color: #a4b8d6;
+  white-space: nowrap;
+}
+#teams small.set {
+  color: #73efc7;
+}
+#teams button:disabled,
+#observers button:disabled {
+  cursor: default;
+}
+#observers {
+  display: flex;
+  gap: 1em;
+}
+#go .primary {
+  width: 13rem;
+  font-size: 1.18rem;
+  height: 3.1rem;
+  margin: 0;
+}
+#go .primary:disabled {
+  background: #60718a;
+  color: #d9e3f6;
+  cursor: not-allowed;
+  transform: none;
+}
+#go span {
+  margin-left: auto;
+  color: var(--yellow);
+}
+#go .choice {
+  padding: 0.65em 1.2em;
+}

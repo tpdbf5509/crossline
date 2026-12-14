@@ -1,3 +1,4 @@
+import { configuration } from './account.ts'
 import { chooseArena } from './arenaMenu.ts'
 import './style.css'
 import { $, icons, dialog, close, settings, controls, toast, prefs, save } from './ui.ts'
@@ -15,7 +16,7 @@ import {
   mapVersion,
   type LiveMode,
 } from '../../../packages/game-config/index.ts'
-import { endpoint } from './config.ts'
+import { endpoint, apiUrl } from './config.ts'
 import { message } from '../../../packages/protocol/index.ts'
 import { connect, renderMatch } from './play.ts'
 
@@ -153,7 +154,7 @@ $('#create').onclick = () => {
     '방 만들기',
     '<label>공개 범위<select id="visibility"><option>비공개</option><option>공개</option></select></label><label>게임 모드<select id="gm">' +
       modes.map((m) => '<option>' + m + '</option>').join('') +
-      '</select></label><label>맵<select id="arena">' +
+      '</select></label><label id="format">팀 구성<select id="teamSize"><option value="2">2 대 2　·　4명</option><option value="5">5 대 5　·　10명</option><option value="0">자유 인원　·　2~10명</option></select></label><label>맵<select id="arena">' +
       maps.map((m) => '<option>' + m + '</option>').join('') +
       '</select></label><label>날씨<select id="sky">' +
       weather.map((m) => '<option>' + m + '</option>').join('') +
@@ -163,8 +164,14 @@ $('#create').onclick = () => {
   select('#arena').selectedIndex = map
   select('#gm').selectedIndex = liveModes.indexOf(mode)
   select('#sky').selectedIndex = sky
+  const format = () => {
+    $('#format').hidden = !!select('#visibility').selectedIndex || !!select('#gm').selectedIndex
+  }
+  select('#visibility').onchange = select('#gm').onchange = format
+  format()
   $('#body button').onclick = () =>
     start('create', {
+      teamSize: $('#format').hidden ? undefined : +select('#teamSize').value || undefined,
       map: select('#arena').selectedIndex,
       private: !select('#visibility').selectedIndex,
       mode: liveModes[select('#gm').selectedIndex],
@@ -173,18 +180,32 @@ $('#create').onclick = () => {
       limit: +select('#limit').value,
     })
 }
+const invitedCode = /^#room=([A-HJ-NP-Z2-9]{7})$/i.exec(location.hash)?.[1].toUpperCase()
 $('#join').onclick = () => {
   dialog(
     'ROOMS',
-    '방 참가',
-    '<div class="row"><input id="roomCode" maxlength="7" placeholder="방 코드 7자리"><button id="via" class="primary">참가</button></div><label>관전자로 참가<input type="checkbox" id="spec"></label><p>공개 경기</p><div id="list">불러오는 중…</div>',
+    invitedCode ? '친구 초대' : '방 참가',
+    '<label>닉네임<input id="joinName" maxlength="14"></label><div class="row"><input id="roomCode" maxlength="7" placeholder="방 코드 7자리"><button id="via" class="primary">참가</button></div><label>관전자로 참가<input type="checkbox" id="spec"></label><p>공개 경기</p><div id="list">불러오는 중…</div>',
     () => {
       listSocket?.close()
       close()
     },
   )
-  const join = (code: string) => start('code', { code, spec: $<HTMLInputElement>('#spec').checked })
+  const name = $<HTMLInputElement>('#joinName')
+  name.value = prefs.name
+  if (invitedCode) $<HTMLInputElement>('#roomCode').value = invitedCode
+  const join = (code: string) => {
+    if (!/^[\p{L}\p{N}_ -]{1,14}$/u.test(name.value.trim())) return toast('닉네임을 확인하세요.')
+    if (!/^[A-HJ-NP-Z2-9]{7}$/.test(code)) return toast('방 코드 7자리를 확인하세요.')
+    prefs.name = name.value.trim()
+    refresh()
+    start('code', { code, spec: $<HTMLInputElement>('#spec').checked })
+  }
   $('#via').onclick = () => join($<HTMLInputElement>('#roomCode').value.trim().toUpperCase())
+  if (invitedCode) {
+    $('#body p').hidden = $('#list').hidden = true
+    return
+  }
   const ws = (listSocket = new WebSocket(endpoint))
   ws.onopen = () => ws.send(message('list'))
   ws.onerror = () => toast('방 목록 연결 실패')
@@ -220,8 +241,13 @@ window.addEventListener('keydown', (e) => {
 })
 async function status() {
   try {
-    const res = await fetch('/health', { cache: 'no-store' })
-    if (!(await res.json()).ok) throw Error()
+    const res = await fetch(apiUrl('/health'), { cache: 'no-store' })
+    const info = await res.json()
+    if (!info.ok) throw Error()
+    if (info.version !== VERSION) {
+      $('#status').textContent = '클라이언트와 서버 버전이 다릅니다.'
+      return
+    }
     $('#status').innerHTML = '<i class="ok"></i>게임 서버 온라인'
   } catch {
     $('#status').innerHTML = '<i></i>게임 서버 오프라인'
@@ -237,6 +263,11 @@ if (import.meta.env.MODE === 'practice') {
   $('#quick').childNodes[1].textContent = '사격장 입장'
   $('#quick').onclick = () => start('practice')
 } else {
+  const showInvite = () => {
+    if (invitedCode && $('#modal').hidden && !$('#lobby').hidden) $('#join').click()
+  }
+  void configuration.then(showInvite)
+  if (invitedCode) window.addEventListener('crossline-login', showInvite, { once: true })
   void status()
   setInterval(status, 30000)
 }

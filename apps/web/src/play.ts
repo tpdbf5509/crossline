@@ -1,3 +1,4 @@
+import { waitingRoom, countdownLabel, type RoomInfo } from './custom.ts'
 import { ReceiveWatch } from './connection.ts'
 import { LocalMotion, Playback, follow, turn, advanceClock, blendPose } from './motion.ts'
 import { Highlights } from './replay.ts'
@@ -32,10 +33,11 @@ import { loadSchool } from './campus/assets.ts'
 import { renderer, canvas, switchTab, partyModels } from './render.ts'
 import { tone, music, fanfare } from './audio.ts'
 import { endpoint } from './config.ts'
-type Rule = typeof defaults & { private: boolean; practice: boolean }
+type Rule = typeof defaults & { private: boolean; practice: boolean; teamSize?: 2 | 5 }
 type Stats = Pick<Player, 'id' | 'team' | 'kills' | 'deaths' | 'assists'>
 type Join = { name?: string; action?: string; weapon?: number; skin?: number; [key: string]: unknown }
-type Session = {
+type Session = RoomInfo & {
+  active: boolean
   movement: LocalMotion
   playback: Playback
   clips: Highlights
@@ -239,16 +241,22 @@ async function lock() {
 function menu(g: Session) {
   if (game !== g || g.ended || g.reconnect) return
   reset(g)
+  if (g.rules.teamSize && !g.active) {
+    waitingRoom(g, (type, data) => post(g, type, data), exit, lock)
+    return
+  }
   const spec = spectating(g),
     control = g.host === g.id || g.director === g.id
   const privateMatch = g.rules.private && !g.rules.practice
   let buttons = ''
   if (privateMatch) {
     if (control)
-      buttons = g.latest?.phase
-        ? '<button id="pause" class="choice">' + (g.paused ? '경기 재개' : '일시 정지') + '</button>'
-        : '<button class="choice" id="start">경기 시작 · 2인 이상 준비 필요</button>'
-    else if (!spec && !g.latest?.phase) buttons = '<button class="choice" id="ready">준비 전환</button>'
+      buttons =
+        g.active || g.latest?.phase
+          ? '<button id="pause" class="choice">' + (g.paused ? '경기 재개' : '일시 정지') + '</button>'
+          : '<button class="choice" id="start">경기 시작 · 2인 이상 준비 필요</button>'
+    else if (!spec && !g.active && !g.latest?.phase)
+      buttons = '<button class="choice" id="ready">준비 전환</button>'
   }
   dialog(
     maps[g.rules.map],
@@ -371,6 +379,7 @@ async function open(g: Session, partyWs?: WebSocket) {
         g.ack = 0
         return
       }
+      if (g.countdown) countdownLabel(g.countdown, frame.tick)
       g.latest = frame
       g.ack = frame.tick
       g.at = performance.now()
@@ -378,8 +387,8 @@ async function open(g: Session, partyWs?: WebSocket) {
       if (g.history.length > 320) g.history.shift()
       // Practice already produced an exact pose. Never rewind it to an older quantised snapshot.
       if ('localPose' in ws) return
-      const previous = g.self,
-        p = frame.players.get(g.id)
+      const p = frame.players.get(g.id)
+      const previous = g.self?.team === p?.team ? g.self : undefined
       if (!p) return
       if (!previous || (!previous.hp && p.hp)) g.replay = undefined
       g.pending = g.pending.filter((i) => i.seq > frame.ack)
@@ -414,6 +423,10 @@ async function open(g: Session, partyWs?: WebSocket) {
           code: m.code,
           token: m.token,
           rules: m.rules,
+          active: false,
+          countdown: 0,
+          prepared: false,
+          selected: undefined,
           seq: m.seq,
           ack: 0,
           pending: [],
@@ -454,11 +467,20 @@ async function open(g: Session, partyWs?: WebSocket) {
         g.host = m.host
         g.director = m.director
         g.paused = m.paused
-        if (changed && $('#lock')) menu(g)
+        g.active = !!m.phase
+        g.countdown = m.countdown
+        g.prepared = m.prepared
+        g.selected = undefined
+        if (g.rules.teamSize && !g.active && !g.countdown && document.pointerLockElement)
+          document.exitPointerLock()
+        if ($('#teams') || (changed && $('#lock'))) menu(g)
         else members(g)
         break
       }
       case 'start':
+        g.active = true
+        g.countdown = 0
+        if ($('#teams')) menu(g)
         notice(g, '경기 시작!')
         if ($('#lock'))
           setTimeout(() => {
@@ -709,6 +731,7 @@ function input(g: Session, now: number) {
     post(g, 'ping', { t: now })
     g.pingAt = now
   }
+  if (g.rules.teamSize && !g.active) return
   const i: Input = { seq: ++g.seq, ack: g.ack, yaw: g.yaw, pitch: g.pitch, keys: g.keys, weapon: g.weapon }
   g.socket.send(pack(i))
   if ('localPose' in g.socket) {
@@ -973,6 +996,7 @@ export function renderMatch(t: number, dt: number, fps: number) {
     }
     prompt += '리스폰 ' + Math.ceil(mine.dead / HZ) + '초  ·  1~0 장비 변경'
   } else if (spec) prompt = '관전 · 숫자 키로 시점 전환' + (g.id === g.director ? '  ·  0 자유 카메라' : '')
+  else if (g.countdown) prompt = Math.max(0, Math.ceil((g.countdown - f.tick) / HZ)) + '초 후 경기 시작'
   else if (!f.phase)
     prompt = g.rules.private
       ? 'ESC 메뉴에서 준비 및 경기 시작'

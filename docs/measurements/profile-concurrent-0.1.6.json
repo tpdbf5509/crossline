@@ -1,0 +1,289 @@
+{
+  "users": 20,
+  "custom": true,
+  "fullRound": false,
+  "synchronizedResults": 0,
+  "seconds": 35,
+  "frames": 20010,
+  "bad": 0,
+  "disconnected": 0,
+  "rx": 12793.0014,
+  "tx": 1163.6671,
+  "rtt": {
+    "n": 1400,
+    "mean": 4.1284,
+    "p95": 11.4055,
+    "p99": 40.8484,
+    "max": 221.53,
+    "over": 22
+  },
+  "jitter": {
+    "n": 1380,
+    "mean": 6.3527,
+    "p95": 13.3678,
+    "p99": 204.6008,
+    "max": 221.0926,
+    "over": 43
+  },
+  "memory": [
+    299.0039
+  ],
+  "profile": {
+    "ticks": 2327,
+    "over": 90,
+    "withSnapshot": {
+      "n": 1163,
+      "mean": 5.4309,
+      "p95": 16.9311,
+      "p99": 110.4254,
+      "max": 221.105,
+      "over": 65
+    },
+    "withoutSnapshot": {
+      "n": 1164,
+      "mean": 2.3963,
+      "p95": 6.5078,
+      "p99": 30.0589,
+      "max": 166.3233,
+      "over": 25
+    },
+    "gc": {
+      "n": 51,
+      "mean": 3.9877,
+      "p95": 10.2152,
+      "p99": 29.6154,
+      "max": 29.6154,
+      "over": 1
+    },
+    "slowest": [
+      {
+        "number": 430,
+        "wallMs": 221.105,
+        "cpuMs": 128.566,
+        "roomMs": [
+          127.9985,
+          92.9824
+        ],
+        "snapshot": true,
+        "playerMs": 92.7058,
+        "moveMs": 92.657,
+        "historyAndSnapshotMs": 128.1495,
+        "binarySendMs": 127.8695,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 2176,
+        "wallMs": 207.0011,
+        "cpuMs": 154.625,
+        "roomMs": [
+          40.9012,
+          164.7203
+        ],
+        "snapshot": true,
+        "playerMs": 14.433,
+        "moveMs": 9.8945,
+        "historyAndSnapshotMs": 38.0955,
+        "binarySendMs": 17.0403,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 1621,
+        "wallMs": 166.3233,
+        "cpuMs": 165.137,
+        "roomMs": [
+          30.1953,
+          136.1225
+        ],
+        "snapshot": false,
+        "playerMs": 165.5468,
+        "moveMs": 165.4603,
+        "historyAndSnapshotMs": 0.6583,
+        "binarySendMs": 0,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 1385,
+        "wallMs": 156.3309,
+        "cpuMs": 124.554,
+        "roomMs": [
+          151.2254,
+          0.3209
+        ],
+        "snapshot": false,
+        "playerMs": 150.2936,
+        "moveMs": 149.688,
+        "historyAndSnapshotMs": 0.0227,
+        "binarySendMs": 0,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 1724,
+        "wallMs": 151.9711,
+        "cpuMs": 133.752,
+        "roomMs": [
+          151.0019,
+          0.7399
+        ],
+        "snapshot": true,
+        "playerMs": 2.192,
+        "moveMs": 1.9864,
+        "historyAndSnapshotMs": 29.2807,
+        "binarySendMs": 28.083,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 1240,
+        "wallMs": 149.8503,
+        "cpuMs": 104.255,
+        "roomMs": [
+          143.1182,
+          6.7195
+        ],
+        "snapshot": true,
+        "playerMs": 43.7953,
+        "moveMs": 43.344,
+        "historyAndSnapshotMs": 105.4577,
+        "binarySendMs": 18.9872,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 1802,
+        "wallMs": 142.4234,
+        "cpuMs": 111.113,
+        "roomMs": [
+          2.9156,
+          139.5022
+        ],
+        "snapshot": true,
+        "playerMs": 141.4595,
+        "moveMs": 125.1114,
+        "historyAndSnapshotMs": 0.89,
+        "binarySendMs": 0.3288,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 364,
+        "wallMs": 142.2756,
+        "cpuMs": 139.73,
+        "roomMs": [
+          141.2937,
+          0.9704
+        ],
+        "snapshot": true,
+        "playerMs": 0.6228,
+        "moveMs": 0.5739,
+        "historyAndSnapshotMs": 141.5204,
+        "binarySendMs": 2.8652,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 1511,
+        "wallMs": 141.9771,
+        "cpuMs": 142.131,
+        "roomMs": [
+          140.5085,
+          1.4598
+        ],
+        "snapshot": false,
+        "playerMs": 141.5737,
+        "moveMs": 141.4415,
+        "historyAndSnapshotMs": 0.094,
+        "binarySendMs": 0,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 795,
+        "wallMs": 127.7003,
+        "cpuMs": 126.647,
+        "roomMs": [
+          124.6065,
+          3.0853
+        ],
+        "snapshot": false,
+        "playerMs": 127.557,
+        "moveMs": 127.4966,
+        "historyAndSnapshotMs": 0.0299,
+        "binarySendMs": 0,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 809,
+        "wallMs": 126.9358,
+        "cpuMs": 116.844,
+        "roomMs": [
+          2.3879,
+          124.5383
+        ],
+        "snapshot": false,
+        "playerMs": 65.1119,
+        "moveMs": 63.0216,
+        "historyAndSnapshotMs": 0.0218,
+        "binarySendMs": 0,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 2068,
+        "wallMs": 122.3344,
+        "cpuMs": 124.297,
+        "roomMs": [
+          121.4772,
+          0.8479
+        ],
+        "snapshot": true,
+        "playerMs": 121.4224,
+        "moveMs": 1.3689,
+        "historyAndSnapshotMs": 0.8129,
+        "binarySendMs": 0.1455,
+        "gcOverlapMs": 0
+      }
+    ]
+  },
+  "warmupMs": 574.6148,
+  "ticks": 2327,
+  "dropped": 48,
+  "times": {
+    "n": 2327,
+    "mean": 3.9145,
+    "p95": 11.9656,
+    "p99": 81.3275,
+    "max": 221.1065,
+    "over": 90
+  },
+  "delays": {
+    "n": 2327,
+    "mean": 8.1498,
+    "p95": 64.8531,
+    "p99": 127.6233,
+    "max": 220.9435,
+    "over": 212
+  },
+  "loopP95": 23.2653,
+  "connections": 20,
+  "rooms": 2,
+  "duration": 34.9946,
+  "hz": 57.1516,
+  "cpuPercent": 33.0499,
+  "rssMB": 304.7711,
+  "objects": [
+    {
+      "players": 10,
+      "tick": 2327,
+      "score": [
+        1,
+        0
+      ],
+      "broken": 7,
+      "projectiles": 0
+    },
+    {
+      "players": 10,
+      "tick": 2325,
+      "score": [
+        1,
+        0
+      ],
+      "broken": 6,
+      "projectiles": 0
+    }
+  ]
+}

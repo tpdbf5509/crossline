@@ -23,8 +23,30 @@ let received = 0,
   frames = 0,
   disconnected = 0
 const timers: NodeJS.Timeout[] = []
+const fullRound = process.argv.includes('--round')
+const custom = process.argv.includes('--custom') || fullRound
+if (custom) assert(users === 4 || users === 10 || users === 20)
+if (fullRound) assert(seconds === 60)
+let finish!: () => void
+const finished = new Promise<void>((resolve) => {
+  finish = resolve
+})
+const results = new Map<number, string>()
+const invites = Array.from({ length: Math.ceil(users / 10) }, () => {
+  let resolve!: (value: string) => void
+  const promise = new Promise<string>((done) => {
+    resolve = done
+  })
+  return { promise, resolve }
+})
+
 try {
   const [{ port }] = await once(worker, 'message')
+  const deadline = custom
+    ? setTimeout(() => {
+        throw Error('custom lobby timeout')
+      }, 20000)
+    : undefined
   await Promise.all(
     Array.from(
       { length: users },
@@ -39,19 +61,32 @@ try {
           const history = new Map<number, Frame>()
           ws.on('error', reject)
           ws.on('close', () => disconnected++)
-          ws.on('open', () =>
+          const leader = j % 10 === 0
+          const invite = invites[Math.floor(j / 10)]
+          let requested = false
+          ws.on('open', async () => {
+            const join = custom
+              ? leader
+                ? {
+                    action: 'create',
+                    private: true,
+                    teamSize: users === 4 ? 2 : 5,
+                    seconds: fullRound ? 60 : defaults.seconds,
+                  }
+                : { action: 'code', code: await invite.promise }
+              : { action: 'quick' }
             ws.send(
               message('join', {
                 ...defaults,
-                action: 'quick',
+                ...join,
                 name: 'load' + j,
                 weapon: j % 5 === 4 ? 6 : 0,
                 skin: 0,
                 mapVersion,
                 hash: colliderHash,
               }),
-            ),
-          )
+            )
+          })
           ws.on('message', (raw: Buffer, binary) => {
             received += raw.length
             if (binary) {
@@ -65,6 +100,10 @@ try {
               ack = f.tick
             } else {
               const m = JSON.parse(raw.toString())
+              if (m.type === 'result') {
+                results.set(j, JSON.stringify(m))
+                if (results.size === users) finish()
+              }
               if (m.type === 'error') {
                 bad++
                 reject(Error(m.reason))
@@ -77,6 +116,16 @@ try {
               }
               if (m.type === 'welcome') {
                 id = m.id
+                if (custom) {
+                  if (leader) invite.resolve(m.code)
+                  else ws.send(message('ready'))
+                }
+              }
+              if (custom && leader && m.type === 'roster' && m.prepared && !requested) {
+                requested = true
+                ws.send(message('start'))
+              }
+              if (m.type === (custom ? 'start' : 'welcome')) {
                 let next = performance.now()
                 const run = () => {
                   if (ws.readyState !== 1) return
@@ -118,9 +167,15 @@ try {
         }),
     ),
   )
+  clearTimeout(deadline)
+  if (custom) {
+    received = sent = frames = 0
+    rtt.length = jitter.length = 0
+  }
   worker.send({ seconds })
   await Promise.race([
-    sleep(seconds * 1000, undefined, { ref: false }),
+    ...(fullRound ? [finished] : []),
+    sleep((seconds + (fullRound ? 30 : 0)) * 1000, undefined, { ref: false }),
     once(worker, 'exit').then(() => {
       throw Error('worker stopped early')
     }),
@@ -128,16 +183,35 @@ try {
   timers.forEach(clearTimeout)
   worker.send('stats')
   const [report] = await once(worker, 'message')
+  if (fullRound && results.size !== users)
+    console.error('round timeout', {
+      duration: report.duration,
+      hz: report.hz,
+      ticks: report.ticks,
+      results: results.size,
+      bad,
+      disconnected,
+    })
+  if (fullRound) {
+    assert.equal(results.size, users)
+    for (let j = 0; j < users; j++) {
+      assert(results.get(j) === results.get(Math.floor(j / 10) * 10), 'inconsistent room result')
+      assert.equal(JSON.parse(results.get(j)!).stats.length, Math.min(users, 10))
+    }
+  }
   console.log(
     JSON.stringify(
       {
         users,
+        custom,
+        fullRound,
+        synchronizedResults: results.size,
         seconds,
         frames,
         bad,
         disconnected,
-        rx: received / users / seconds,
-        tx: sent / users / seconds,
+        rx: received / users / report.duration,
+        tx: sent / users / report.duration,
         rtt: metrics(rtt),
         jitter: metrics(jitter),
         ...report,
@@ -149,7 +223,7 @@ try {
   assert.equal(report.rooms, Math.ceil(users / 10))
   assert.equal(report.connections, users)
   assert.equal(bad + disconnected, 0)
-  assert(frames > users * seconds * 26)
+  assert(frames > users * report.duration * 26)
 } finally {
   timers.forEach(clearTimeout)
   sockets.forEach((s) => s.terminate())

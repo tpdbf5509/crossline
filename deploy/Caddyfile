@@ -1,0 +1,12 @@
+# Replace with the dedicated game hostname. Keep the Node port private.
+game.example.com {
+    @game path /health /ws /api/config /api/account
+    handle @game {
+        reverse_proxy 127.0.0.1:3000 {
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+    handle {
+        respond 404
+    }
+}
