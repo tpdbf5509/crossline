@@ -1,0 +1,5 @@
+arrival {"frame":45,"calls":327,"triangles":256210,"points":0,"lines":0,"geometries":269,"textures":18}
+court {"frame":46,"calls":512,"triangles":435284,"points":0,"lines":0,"geometries":295,"textures":18}
+class {"frame":47,"calls":445,"triangles":414530,"points":0,"lines":0,"geometries":300,"textures":18}
+hall {"frame":48,"calls":539,"triangles":465876,"points":0,"lines":0,"geometries":300,"textures":18}
+window {"frame":49,"calls":385,"triangles":373588,"points":0,"lines":0,"geometries":300,"textures":18}

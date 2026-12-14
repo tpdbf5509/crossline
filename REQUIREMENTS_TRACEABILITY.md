@@ -317,7 +317,7 @@
 | NET-013 | 11–12 | ACK 기반 델타 | apps/game-server/src/room.ts · packages/protocol/index.ts | tests/unit/sim.test.ts · tests/integration/rooms.test.ts | 검증 완료 |
 | NET-014 | 11–12 | 전체 상태 복구 | apps/game-server/src/server.ts · apps/game-server/src/room.ts · apps/web/src/play.ts | tests/load/run.ts | 구현 완료 |
 | NET-015 | 11–12 | 패킷 크기 제한 | apps/game-server/src/room.ts · apps/game-server/src/server.ts | tests/load/run.ts | 구현 중 |
-| NET-016 | 11–12 | 연결 감시 | apps/game-server/src/room.ts · apps/game-server/src/server.ts | tests/load/run.ts | 구현 중 |
+| NET-016 | 11–12 | 연결 감시 | apps/game-server/src/server.ts · apps/web/src/connection.ts · apps/web/src/play.ts | tests/unit/connection.test.ts · tests/e2e/stall.ts | 검증 완료 |
 | NET-017 | 11–12 | 클라이언트 이동 예측 | apps/web/src/play.ts | tests/load/network.ts | 구현 완료 |
 | NET-018 | 11–12 | 서버 보정 및 미확인 입력 재적용 | apps/web/src/play.ts · apps/web/src/motion.ts | tests/load/network.ts · tests/unit/road.test.ts | 검증 완료 |
 | NET-019 | 11–12 | 원격 보간 | apps/web/src/play.ts · apps/web/src/motion.ts | tests/unit/road.test.ts · tests/unit/motion.test.ts | 검증 완료 |
@@ -401,7 +401,7 @@
 | OPS-019 | 15–17 | 개발 지침·인계 | AGENTS.md · DEVELOPMENT_LOG.md | TEST_PLAN.md | 구현 완료 |
 | QA-001 | 18–19 | 10인 동기화 | tests/integration/rooms.test.ts | npm test | 검증 완료 |
 | QA-002 | 18–19 | 20인 2방 30분 | tests/load/run.ts | PERFORMANCE_REPORT.md | 구현 중 |
-| QA-003 | 18–19 | 고핑·손실·지터 | tests/load/network.ts | docs/measurements/network-0.1.3.json | 구현 중 |
+| QA-003 | 18–19 | 고핑·손실·지터 | tests/load/network.ts | docs/measurements/network-0.1.5.json | 구현 중 |
 | QA-004 | 18–19 | 최대 폭발·차량·파괴 | tests/unit/road.test.ts | 실험용 10대 동시 주행만 수행 | 구현 중 |
 | QA-005 | 18–19 | 5·30·59·61초 복구 | tests/load/lifecycle.ts | docs/measurements/lifecycle.json | 검증 완료 |
 | QA-006 | 18–19 | 24시간 메모리 | tests/load/lifecycle.ts | 40회만 수행 | 구현 중 |
@@ -420,7 +420,7 @@
 | REV-001 | 0.1.2 | 10종 고유 외형 보강 | apps/web/src/models.ts · apps/web/src/weaponView.ts | tests/unit/aim.test.ts · tests/e2e/motion.mjs | 구현 완료 |
 | REV-002 | 0.1.2 | 저격총 볼트 동작 | apps/web/src/view.ts · apps/web/src/weaponView.ts | tests/unit/motion.test.ts · tests/e2e/motion.mjs | 검증 완료 |
 | REV-003 | 0.1.2 | 산탄총 펌프 동작 | apps/web/src/view.ts · apps/web/src/weaponView.ts | tests/unit/motion.test.ts · tests/e2e/motion.mjs | 검증 완료 |
-| REV-004 | 0.1.2 | 끊김과 순간이동 원인 분석 및 수정 | packages/simulation/index.ts · apps/web/src/play.ts · apps/web/src/motion.ts | tests/unit/motion.test.ts · tests/unit/road.test.ts · tests/load/network.ts | 구현 중 |
+| REV-004 | 0.1.2–0.1.5 | 끊김과 순간이동 원인 분석 및 수정 | packages/simulation/index.ts · apps/web/src/play.ts · apps/web/src/motion.ts · apps/web/src/connection.ts | tests/unit/motion.test.ts · tests/unit/road.test.ts · tests/load/network.ts · tests/e2e/stall.ts | 구현 중 |
 | REV-005 | 0.1.4 | 중앙 코트, 관람석, 골대, 창과 트러스 | apps/web/src/campus/gym.ts | tests/e2e/campus.mjs | 검증 완료 |
 | REV-006 | 0.1.4 | 교실과 채광 복도, 사물함·게시판·학교 표지 | apps/web/src/campus/shell.ts · interiors.ts · atlas.ts | tests/e2e/campus.mjs | 검증 완료 |
 | REV-007 | 0.1.4 | 도서관·급식실·휴게실·안내 로비 | apps/web/src/campus/interiors.ts | tests/e2e/campus.mjs | 검증 완료 |
@@ -432,6 +432,7 @@
 | REV-013 | 0.1.4 | 실제 GPU와 20인 회선에서 동등한 프레임·체감 지연 | apps/web/src/campus/school.ts · packages/simulation | PERFORMANCE_REPORT.md | 구현 중 |
 
 ## 판정 범위
+- 0.1.5의 NET-016은 루프백에서 브라우저 정지와 게임 메시지 무응답을 구분하고, 정상 소켓 유지·입력 재개·재접속과 서버의 pong 누락 정리를 확인한 범위다. 실제 GPU와 외부 회선의 프레임 지연은 REV-004·013에 남겼다.
 - 0.1.3의 ROOM-016/017은 다섯 맵과 날씨 네 가지를 표시하고 도심 노을을 저장·복원한 브라우저 시험과 전용 서버에서 건설 현장·비 입장 및 무효 맵 거부를 확인한 범위다.
 - CAM-004는 낙하 후 화면 이동과 복귀, 중복 방지, 강도 0의 단위 시험이다. CAM-005는 연습판 주행 화면과 HUD 확인을 포함한다. 음향 품질은 별도다.
 - VEH-011/014는 독점 탑승, 장애물, 하차 위치, 이탈, 동시 충돌 한 쌍의 피해 중복 방지와 10대 합성 주행을 검증했다. 차종별 조작감과 형상 정밀도는 평가 중이다.

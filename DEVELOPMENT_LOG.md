@@ -1,3 +1,13 @@
+# 0.1.5 · 2026-12-14 UTC · 일시 정지 후 연결 유지
+
+- 기준 커밋은 5d9c773이다. 기존 연속 조작 시험에서 장전 HUD 대기 중 플레이 메뉴가 나타났다. 동일한 결과가 발생할 수 있는 순서를 찾기 위해 입력 직전 브라우저 메인 스레드를 12.5초 정지했다. 0.1.4는 대기 중인 메시지보다 시간 초과 검사를 먼저 처리해 정상 소켓을 닫았다. 당시 최초 실패의 소켓 로그가 없어서 모든 원인을 동일하게 단정하지 않는다.
+- apps/web/src/connection.ts를 추가해 검사 자체가 지연된 경우 한 차례 수신 기회를 주었다. play.ts의 소켓 검사, 캠퍼스 kit.ts의 형상 분할과 캐시 키, 웹 버전과 package.json·잠금 파일을 갱신했다. 기존 서버 코드, 맵 판정, 게임 규칙과 HUD 동작을 유지한다.
+- tests/unit/connection.test.ts, tests/e2e/stall.ts, tests/e2e/compare-campus.mjs와 docs/measurements 및 docs/screens의 기록을 추가했다. tests/unit/campus.test.ts와 tests/e2e/frames.ts를 보강했다. 최초 대기 시험에서 전역 타이머의 Node와 DOM 타입이 충돌해 브라우저 대상 타입을 Window로 명시했다. 타입 검사와 두 빌드, [회귀 시험 70건](docs/measurements/regression-0.1.5.txt), [소켓 유지와 복구](docs/measurements/stall-0.1.5.txt), [연속 조작](docs/measurements/continuous-0.1.5.txt)과 5개 장면 비교를 통과했다. 빌드의 대형 JS 청크 경고가 남았다.
+- 네트워크 9개 시나리오에서 마지막 입력까지 확인했다. 프레임 시험은 브라우저에서 결과를 집계하던 중 변환기가 주입한 함수인 __name이 정의되지 않아 실패했다. 통계 계산을 Node 측으로 옮기고 원시 간격도 기록하도록 변경했다. scripts/stability-report.mjs는 로컬 PNG와 측정 결과를 오프라인 비교 자료로 묶는다.
+- 네트워크 설계, 성능 보고, 시험 절차, 추적표, 단계표, README, 문제·변경 기록을 갱신했다. NET-016의 로컬 검사 범위를 충족해 427행 중 257행 구현(60.19%), 131행 검증(30.68%)이다. REV-004·013은 진행 중이다. 공개 배포와 원격 저장소는 이번 변경에 포함하지 않는다.
+- 재실행한 100프레임 시험은 SwiftShader 0.456 FPS로 실시간 플레이 성능에 미달했다. 하드웨어 GPU 시험은 분리한다. tests/e2e/report.mjs에서 오프라인 자료의 PNG 10장, 슬라이더, 9가지 조건, 프레임 막대 100개, 375px 너비를 확인했다. 기존 Git 이력 1개 커밋의 220개 파일이 앞서 비밀정보 검사를 통과한 0.1.4 보관본과 일치했다.
+- 다음은 실제 GPU에서 동일 루프로 렌더링 제출 간격과 입력 지연을 동시에 측정하고 두 방의 장시간 부하 조건에서 검증한다. 로그인·계정 설정, 유료 서비스 및 운영 환경을 변경하지 않았다.
+
 # 0.1.4 · 2026-12-13 UTC · 실내 스카이 캠퍼스
 - 기획서, 기존 맵·렌더러·상호작용·서버를 대조했다. 메인 로비는 일러스트와 별도 조명 리그를 함께 쓰고 있었다. 같은 WebGLRenderer를 유지하고 인게임의 평면 창과 구체 구름, 야외 코트를 교체했다. [변경 비교](docs/screens/compare-0.1.4.jpg)와 [브라우저 캡처 기록](docs/measurements/campus-0.1.4.txt)을 남겼다. 19개 기존 화면과 21개 신규 화면을 확인했다. 교실·복도·안내 데스크·그림자는 새 공간이 보이게 시점을 조정했다. 본편 로비와 연습판 로비의 모드 표기는 서로 다르다.
 - packages/game-config/school.ts, apps/web/src/campus의 assets, atlas, gym, interiors, kit, school, shell, sky, apps/web/vite.config.ts, scripts/campus-art.mjs 및 campus-gallery.mjs, tests/unit/campus.test.ts, tests/security/basis.test.ts, tests/e2e/campus.mjs와 에셋, 화면, 측정 파일을 추가했다. 웹 court, view, play, index, 공통 maps·simulation, 서버 정적 파일 처리, 기존 E2E 대기 설정, 패키지·락 파일, manifest, licenses, 기획 추적표와 운영 문서를 갱신했다. 도구는 gltfpack, Basis와 pngjs를 개발용으로 추가했다.

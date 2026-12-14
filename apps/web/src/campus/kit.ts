@@ -160,16 +160,20 @@ export class Kit {
     s: Surface = 'paint',
     r = 0,
   ) {
-    const g = this.w.mesh([w, h, d, r].join(), () =>
+    // Only floors and concrete ceiling panels bake light across X/Z.
+    // Other boxes need at most vertical samples for grounding, regardless
+    // of footprint. Keep the sampling mode in the geometry cache key.
+    const bakeXZ = s === 'maple' || s === 'tile' || s === 'concrete'
+    const g = this.w.mesh([w, h, d, r, bakeXZ].join(), () =>
       r
         ? new RoundedBoxGeometry(w, h, d, 1, Math.min(r, w / 2, h / 2, d / 2))
         : new T.BoxGeometry(
             w,
             h,
             d,
-            w > 3 && d > 1 ? Math.ceil(w) : 1,
+            bakeXZ && w > 3 && d > 1 ? Math.ceil(w) : 1,
             h > 3 && w * d > 2 ? Math.ceil(h) : 1,
-            d > 3 && w > 1 ? Math.ceil(d) : 1,
+            bakeXZ && d > 3 && w > 1 ? Math.ceil(d) : 1,
           ),
     )
     this.part(g, c, s, new T.Matrix4().makeTranslation(x, y, z))

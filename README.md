@@ -1,5 +1,11 @@
 # CROSSLINE · 로컬 멀티플레이 테스트 빌드
 
+## 0.1.5 · 로컬 개발판
+
+브라우저의 일시 정지로 연결이 끊기던 경우와 실제 서버 무응답을 구분한다. 캠퍼스의 조명 계산에 필요하지 않은 표면 분할도 줄였다. [성능과 한계](PERFORMANCE_REPORT.md) · [재현 절차](TEST_PLAN.md) · [체육관](docs/screens/campus-0.1.5/court.png) · [교실](docs/screens/campus-0.1.5/class.png) · [창밖](docs/screens/campus-0.1.5/window.png)
+
+이 버전은 로컬 빌드다. 아래 공개 개인 연습판은 0.1.4이며 소켓 감시는 전용 서버에 접속하는 클라이언트에서만 작동한다.
+
 ## 0.1.4 · 실내 스카이 캠퍼스
 
 [변경 전후 비교](docs/screens/compare-0.1.4.jpg) · [체육관](docs/screens/campus-0.1.4/court.png) · [교실](docs/screens/campus-0.1.4/class.png) · [도서관](docs/screens/campus-0.1.4/library.png) · [급식실](docs/screens/campus-0.1.4/cafe.png) · [관람 통로](docs/screens/campus-0.1.4/bridge.png) · [노을](docs/screens/campus-0.1.4/sunset.png)

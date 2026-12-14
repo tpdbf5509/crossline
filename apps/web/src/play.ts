@@ -1,3 +1,4 @@
+import { ReceiveWatch } from './connection.ts'
 import { LocalMotion, Playback, follow, turn, advanceClock, blendPose } from './motion.ts'
 import { Highlights } from './replay.ts'
 import { access } from './account.ts'
@@ -62,7 +63,7 @@ type Session = {
   ended: boolean
   reconnect: number
   attempts: number
-  lastRx: number
+  watch: ReceiveWatch
   pingAt: number
   ping: number
   cool: number
@@ -335,7 +336,7 @@ async function open(g: Session, partyWs?: WebSocket) {
   }
   const ws = (g.socket = practice ? new practice.Practice() : (partyWs ?? new WebSocket(endpoint)))
   ws.binaryType = 'arraybuffer'
-  g.lastRx = performance.now()
+  g.watch.received(performance.now())
   const hello = () =>
     g.token ? post(g, 'resume', { token: g.token, code: g.code }) : post(g, 'join', g.opts)
   if (partyWs) hello()
@@ -363,7 +364,7 @@ async function open(g: Session, partyWs?: WebSocket) {
   }
   ws.onmessage = (e) => {
     if (game !== g || g.socket !== ws || g.ended) return
-    g.lastRx = performance.now()
+    g.watch.received(performance.now())
     if (typeof e.data !== 'string') {
       const frame = decode(new Uint8Array(e.data), g.frames)
       if (!frame) {
@@ -672,7 +673,7 @@ export async function connect(opts: Join, launch = false) {
     ended: false,
     reconnect: 0,
     attempts: 0,
-    lastRx: 0,
+    watch: new ReceiveWatch(),
     pingAt: 0,
     ping: 0,
     cool: 0,
@@ -694,9 +695,14 @@ export async function connect(opts: Join, launch = false) {
 }
 function input(g: Session, now: number) {
   if (g.ended || !g.socket) return
-  if (import.meta.env.MODE !== 'practice' && now - g.lastRx > 12000 && g.socket.readyState <= 1) {
-    g.socket.close()
-    return
+  if (import.meta.env.MODE !== 'practice' && g.socket.readyState <= 1) {
+    const state = g.watch.check(now)
+    if (state === 'expired') g.socket.close()
+    if (state === 'probe' && g.token && !g.reconnect && g.socket.bufferedAmount <= 8192) {
+      post(g, 'ping', { t: now })
+      g.pingAt = now
+    }
+    if (state !== 'live') return
   }
   if (!g.token || g.reconnect || g.socket.readyState !== 1 || g.socket.bufferedAmount > 8192) return
   if (now - g.pingAt > 1000) {

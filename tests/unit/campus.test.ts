@@ -95,3 +95,23 @@ test('shipping models require Meshopt and Basis texture tiles contain 10 mip lev
     assert.equal(data.readUInt32LE(40), 10)
   }
 })
+
+test('exterior paint stays flat while identical floor footprints retain baked light samples', async () => {
+  const { Workshop } = await import('../../apps/web/src/campus/kit.ts')
+  const art = new Workshop()
+  const root = new T.Group()
+  try {
+    art.build(root, (k) => {
+      k.box(0xffffff, 0, -1.45, 0, 142, 0.4, 153)
+      k.box(0xffffff, 0, 0, 0, 10, 0.2, 10)
+      k.box(0xffffff, 0, 0, 0, 10, 0.2, 10, 'maple')
+    })
+    const painted = root.getObjectByName('campus/paint') as T.Mesh
+    const floor = root.getObjectByName('campus/maple') as T.Mesh
+    assert.equal(painted.geometry.index?.count, 72)
+    assert(floor.geometry.index!.count > 1000)
+    assert.equal(new T.Box3().setFromObject(painted).max.z, 76.5)
+  } finally {
+    art.dispose()
+  }
+})

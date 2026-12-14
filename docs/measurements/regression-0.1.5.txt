@@ -1,0 +1,89 @@
+
+> crossline@0.1.5 test
+> node --import tsx --test --test-isolation=none tests/*/*.test.ts
+
+✔ starting after physics warmup has no registered matches, clients or elapsed match ticks (2004.750218ms)
+✔ private code, readiness, director, isolation, chat, reconnect and rejected forged commands (932.850676ms)
+✔ ten sockets, balanced 5v5 TDM, score limit, synchronized results (23867.625277ms)
+✔ upgrade rejects an unlisted origin, static root denies environment paths (43.038984ms)
+✔ party leader starts code handoff to same private match (90.47637ms)
+✔ a failed bind releases its heartbeat and leaves the running game server intact (10.288288ms)
+✔ practice honors an allowed arena and weather and rejects invalid maps (69.159931ms)
+✔ JWT validates asymmetric signature, issuer, subject, session, expiry, role and audience (61.94282ms)
+✔ Basis decodes all six surface maps without runtime JS compilation (363.427473ms)
+✔ isolated Postgres: own row, no direct writes, 10 attempts settle once, purchase and rollback (10476.075209ms)
+✔ authoritative storage worker handles retry, KST rotation and rolls back incomplete participants (10585.389789ms)
+✔ aiming needs a live, unencumbered first-person player (3.720188ms)
+✔ camera magnifies the scene with distinct standard and precision views (1.567843ms)
+✔ first-person models leave the projected target clear, including at peak recoil (2098.323417ms)
+✔ campus stairs, gallery and return without jumping -1 (188.256739ms)
+✔ campus wing -1 both hallways open to gym and rooms (104.506555ms)
+✔ campus stairs, gallery and return without jumping 1 (142.754612ms)
+✔ campus wing 1 both hallways open to gym and rooms (143.770265ms)
+✔ school meshes, detail visibility, breakable ids and resource disposal (2995.20081ms)
+✔ shipping models require Meshopt and Basis texture tiles contain 10 mip levels (2.656357ms)
+✔ exterior paint stays flat while identical floor footprints retain baked light samples (19.915288ms)
+✔ regular sampling times out at twelve seconds without extending a dead connection (5.288068ms)
+✔ one dispatch window recovers queued messages and resets for the next stall (0.232437ms)
+✔ stalls cannot repeatedly extend a silent socket deadline (0.116055ms)
+✔ equal mouse counts apply equal angles, independent of event grouping (0.500814ms)
+✔ free look survives steering and dismount on all ten rides (1.469584ms)
+✔ bounded catch-up and pose interpolation never drag across discontinuities (3.095209ms)
+practice 640 ticks, peak horizontal step 0.109375
+✔ practice moves once per tick, preserves exact poses and bounds horizontal displacement (671.178453ms)
+✔ sr01 action follows accepted shot and returns to idle before next shot (107.124524ms)
+✔ sg01 action follows accepted shot and returns to idle before next shot (83.855384ms)
+스카이 캠퍼스 { stalls: 0, drift: 0 }
+군사 기지 { stalls: 0, drift: 0 }
+건설 현장 { stalls: 0, drift: 0 }
+대형 사무실 { stalls: 0, drift: 0 }
+도심 번화가 { stalls: 0, drift: 0 }
+✔ flat ground gives steady motion across every arena (293.001699ms)
+✔ rig batching preserves bounds, reduces meshes and releases entries (552.791086ms)
+✔ scene graph for five maps, destructibles and cleanup (1021.285338ms)
+✔ bounded best and comic clip selection does not mutate recorded frames (2.54155ms)
+✔ parked chair blocks movement, leaves a free space at exit and resyncs on rejoin (170.830105ms)
+✔ exit tries the opposite side and refuses an obstructed or airborne exit (15.663244ms)
+✔ cannot enter through a thin divider or drive through a parked vehicle (395.622905ms)
+✔ high jumps cannot wrap the encoded coordinates across the outer wall, clear walls permit sliding (372.553002ms)
+✔ vehicle impacts use one cooldown per pair even for two approaching drivers (9.824139ms)
+Vehicle meshes before and after 220 10
+✔ the ten vehicle models preserve geometry bounds after static batching (219.352802ms)
+✔ camera retracts near walls, relaxes on clearance and handles one landing per fall (36.490278ms)
+✔ packet bursts do not rewind the remote clock or skip several steps per render (2.162222ms)
+✔ holding inputs across a render stall no longer discards the full accumulated offset (2.265802ms)
+✔ all practice maps fit five targets and the full parked fleet without overlap (36.092596ms)
+✔ all ten riders share one world without leaving the map or duplicating ownership (1664.961362ms)
+✔ binary inputs, versions, bounds, delta recovery and removal (1.394247ms)
+✔ Rapier collision, sprint, slide, jump, posture and breakable glass (37.148638ms)
+✔ authoritative fire cadence, torso TTK, respawn, reload and score (87.42584ms)
+✔ ar01 server hit and resource consumption (19.123553ms)
+✔ smg01 server hit and resource consumption (13.008774ms)
+✔ sr01 server hit and resource consumption (6.319121ms)
+✔ sg01 server hit and resource consumption (26.294174ms)
+✔ hg01 server hit and resource consumption (13.258386ms)
+✔ mg01 server hit and resource consumption (13.252807ms)
+✔ rl01 server hit and resource consumption (14.4452ms)
+✔ banana01 server hit and resource consumption (15.91199ms)
+✔ pan01 server hit and resource consumption (14.549349ms)
+✔ bat01 server hit and resource consumption (29.047084ms)
+✔ timeout, same seat, token rotation, expiry and last player cleanup (25.392737ms)
+✔ server refuses stale/future inputs and spectator actions (4.341133ms)
+✔ all ten vehicles: distance check, exclusive ownership, drive, dismount and park (152.725145ms)
+✔ dm authoritative objective and win (13.673283ms)
+✔ brawl authoritative objective and win (13.17741ms)
+✔ royale authoritative objective and win (15.221466ms)
+✔ device authoritative objective and win (61.315882ms)
+✔ control authoritative objective and win (44.626561ms)
+✔ five distinct Rapier layouts: ground, objectives, items, parking and spawns clear (28.479988ms)
+✔ door open close kick, changes in Rapier and lean near wall (15.693337ms)
+✔ grabbing, releasing, throwable collision, spray and cleanup (26.818833ms)
+✔ server material rules apply a reduced hit through glass, not a solid wall (16.300698ms)
+ℹ tests 70
+ℹ suites 0
+ℹ pass 70
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68216.13464

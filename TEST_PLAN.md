@@ -1,5 +1,15 @@
 # 검증 계획
 
+## 0.1.5 · 연결 감시와 캠퍼스 그래픽 회귀
+
+1. Node 24 이상에서 `npm run build`, `npm test` 후 `node --import tsx tests/e2e/stall.ts`를 실행한다. 서버 루프백 3003을 사용한다. 경기 렌더 콜백을 정지하고 입력 타이머 직전 로컬 테스트 요청으로 메인 스레드만 12.5초 차단한다. 실제 시계와 WebSocket을 사용한다. 열린 연결, 마우스 잠금, 서버에서 확인된 이동을 검사한다.
+2. 같은 시험에서 기존 연결의 서버 발신 게임 메시지를 막고 제어 프레임은 그대로 둔다. 한 번만 재접속하는지, 같은 방·좌석·플레이어와 교체된 세션 증명, 재개 후 이동을 확인한다. 별도 루프백 접속은 pong을 보내지 않아 서버가 정리해야 한다. 모든 소켓과 브라우저를 종료한다.
+3. `BROWSER_SOFTWARE=1 BROWSER_WAIT_MS=95000 npm run e2e`로 연속 WebGL 조작을 검사한다. 이때 SINGLE_FRAME 옵션은 사용하지 않는다.
+4. `npm run build:practice` 후 `WIDTH=1152 SHOTS=test-results/campus-015 node tests/e2e/campus.mjs arrival court class hall window > test-results/survey-015.txt`를 실행한다. `node tests/e2e/compare-campus.mjs test-results/campus-015 test-results/survey-015.txt`로 0.1.4와 비교한다. 5장 모두 그리기 호출 수가 늘지 않고 삼각형이 최소 20% 줄었는지, RGB 중 한 채널이라도 10/255 초과로 달라진 픽셀이 1% 미만인지 검사한다. 이번 변경의 국소 회귀 기준이다. 렌더러가 다르거나 디자인이 바뀌면 차이 원인을 시각적으로 검토한다.
+5. `BROWSER_WAIT_MS=480000 node --import tsx tests/e2e/frames.ts`로 6프레임 준비 후 100프레임을 측정한다. 실제 GPU 시험은 `BROWSER_NATIVE=1`로 SwiftShader 강제를 해제한다. 알려진 소프트웨어 렌더러와 식별 불가 결과는 하드웨어 검증에서 제외한다. FRAME_SAMPLES는 5~10000이며 100 미만에서는 하위 1%와 P99를 보고하지 않는다. 서버 루프백 3002를 사용한다. 속도 비교 시에는 동일 장비에서 다른 브라우저와 부하 시험을 중지한다.
+
+6. `npm run network`로 9개 지연·누락 조합을 검사한다. 기록을 확인할 때 `node scripts/stability-report.mjs ../CROSSLINE-Stability-0.1.5.html`로 저장된 PNG, 네트워크·지연·프레임 측정치를 포함한 단일 HTML 파일을 생성한다. 기존 파일을 덮어쓰지 않으므로 비어 있는 출력 경로를 사용한다. `node tests/e2e/report.mjs ../CROSSLINE-Stability-0.1.5.html`로 장면별 이미지 디코딩, 슬라이더, 누락률 선택, 프레임 그래프와 모바일 너비를 검증한다.
+
 ## 0.1.3 주행·표시 지연
 1. npm test로 tests/unit/road.test.ts의 11개 시험과 기존 회귀를 실행한다. 10대 동시 시험은 훈련용 전체 차종을 한 방에 배치하고 운전자 10명에게 640틱 동안 입력을 보낸다. 실제 공개 방의 차량 수는 맵과 모드에 따라 달라진다.
 2. 두 빌드 후 아래의 브라우저 명령 3개로 실제 서버 연결, 개인 연습판의 맵 선택과 저장, 탑승과 전후진 HUD를 검사한다. 5개 맵의 표적·차량 배치는 별도 시뮬레이션으로 확인한다.

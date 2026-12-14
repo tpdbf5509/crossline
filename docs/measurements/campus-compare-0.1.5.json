@@ -1,0 +1,47 @@
+{
+  "arrival": {
+    "oldTriangles": 414562,
+    "triangles": 256210,
+    "reductionPct": 38.2,
+    "oldCalls": 327,
+    "calls": 327,
+    "meanAbsoluteRGB": 0.0063,
+    "pixelsAbove10Pct": 0.0193
+  },
+  "court": {
+    "oldTriangles": 602236,
+    "triangles": 435284,
+    "reductionPct": 27.72,
+    "oldCalls": 512,
+    "calls": 512,
+    "meanAbsoluteRGB": 0.0095,
+    "pixelsAbove10Pct": 0.0272
+  },
+  "class": {
+    "oldTriangles": 581482,
+    "triangles": 414530,
+    "reductionPct": 28.71,
+    "oldCalls": 445,
+    "calls": 445,
+    "meanAbsoluteRGB": 0.0007,
+    "pixelsAbove10Pct": 0.0032
+  },
+  "hall": {
+    "oldTriangles": 632828,
+    "triangles": 465876,
+    "reductionPct": 26.38,
+    "oldCalls": 539,
+    "calls": 539,
+    "meanAbsoluteRGB": 0.0047,
+    "pixelsAbove10Pct": 0.018
+  },
+  "window": {
+    "oldTriangles": 540540,
+    "triangles": 373588,
+    "reductionPct": 30.89,
+    "oldCalls": 385,
+    "calls": 385,
+    "meanAbsoluteRGB": 0.0202,
+    "pixelsAbove10Pct": 0.0114
+  }
+}
