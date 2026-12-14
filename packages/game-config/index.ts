@@ -1,4 +1,4 @@
-export const VERSION = 3,
+export const VERSION = 4,
   HZ = 64,
   STEP = 1 / HZ,
   SNAP_EVERY = 2,

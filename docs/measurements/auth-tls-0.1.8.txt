@@ -1,0 +1,4 @@
+PASS HTTPS/WSS 2 v 2 local SDK login + JWT renewal two browsers, invite, move/swap, ready, lock, pause, reconnect, host transfer
+PASS HTTPS/WSS 5 v 5 local SDK login + JWT renewal two browsers, invite, move/swap, ready, lock, pause, reconnect, host transfer
+PASS HTTPS/WSS local ES256 + PGlite, expiry, renewal, identity binding, 2v2, host transfer, resume, private result and account
+PASS standalone package 0.1.8 WSS 2v2, host handoff, reconnect, interval timing and clean shutdown

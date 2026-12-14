@@ -2,7 +2,7 @@ import { waitingRoom, countdownLabel, type RoomInfo } from './custom.ts'
 import { ReceiveWatch } from './connection.ts'
 import { LocalMotion, Playback, follow, turn, advanceClock, blendPose } from './motion.ts'
 import { Highlights } from './replay.ts'
-import { access } from './account.ts'
+import { access, renewAccess } from './account.ts'
 import {
   colliderHash,
   defaults,
@@ -330,6 +330,27 @@ function disconnect(g: Session) {
   $('#body button').onclick = exit
   g.retry = window.setTimeout(() => open(g), delay)
 }
+const socketAccess = new WeakMap<WebSocket, string>()
+function authenticate(ws: WebSocket, token: string) {
+  if (ws.readyState !== WebSocket.OPEN) return
+  socketAccess.set(ws, token)
+  ws.send(message('auth', { token, name: prefs.name }))
+}
+// Always reply on the requesting socket, even if a party launched while
+// the SDK was refreshing. Never send credentials to a replacement socket.
+async function renew(ws: WebSocket) {
+  const previous = socketAccess.get(ws)
+  if (!previous) return
+  try {
+    const token = await renewAccess(previous)
+    if (ws.readyState !== WebSocket.OPEN) return
+    socketAccess.set(ws, token)
+    ws.send(message('renew', { token }))
+  } catch {
+    if (ws.readyState === WebSocket.OPEN)
+      toast('로그인 갱신을 확인하지 못했습니다. 만료 시 연결을 복구합니다.')
+  }
+}
 async function open(g: Session, partyWs?: WebSocket) {
   const practice =
     import.meta.env.MODE === 'practice' ? await import('./practice.ts').catch(() => null) : null
@@ -352,7 +373,7 @@ async function open(g: Session, partyWs?: WebSocket) {
     try {
       const token = await access()
       if (game !== g || g.socket !== ws) return
-      if (token) post(g, 'auth', { token, name: prefs.name })
+      if (token && ws instanceof WebSocket) authenticate(ws, token)
       else hello()
     } catch {
       if (game === g) {
@@ -401,6 +422,9 @@ async function open(g: Session, partyWs?: WebSocket) {
     const m = JSON.parse(e.data)
     if (m.v !== VERSION) return
     switch (m.type) {
+      case 'renewSession':
+        if (ws instanceof WebSocket) void renew(ws)
+        break
       case 'authorized':
         hello()
         break
@@ -598,7 +622,7 @@ function partyMenu() {
     ws.onopen = async () => {
       try {
         const token = await access()
-        if (token) ws.send(message('auth', { token, name: prefs.name }))
+        if (token) authenticate(ws, token)
         else request()
       } catch {
         ws.close()
@@ -613,6 +637,8 @@ function partyMenu() {
     }
     ws.onmessage = (e) => {
       const m = JSON.parse(e.data)
+      if (m.v !== VERSION) return
+      if (m.type === 'renewSession') void renew(ws)
       if (m.type === 'authorized') request()
       if (m.type === 'error') {
         toast(m.reason)

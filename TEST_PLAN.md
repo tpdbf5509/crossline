@@ -1,5 +1,12 @@
 # 검증 계획
 
+## 0.1.8 · 계정 연결과 커스텀 경기
+
+- `npm test`에 별도 프로세스의 인증 회귀 시험이 포함된다. `npm run test:auth -- --gateway`는 동일한 시나리오를 Caddy의 HTTPS·WSS로 실행한다. 미입력 만료, DB에서 철회된 세션의 갱신·API 거부, 다른 사용자·세션 갱신과 동일 토큰 재전송 거부, 중복 입장, 방장 승계, 재접속, 기록 및 비공개 보상 제외를 확인한다. 5초 카운트다운 후 결과 검증을 위해 시험 코드에서 남은 시간을 2틱으로 설정한다.
+- CADDY_BIN과 CHROMIUM을 지정하고 `npm run test:custom -- --gateway --auth` 및 `npm run test:custom -- --gateway --auth --five`를 순서대로 실행한다. 두 Chromium 컨텍스트에서 로그인과 초대, 갱신 확인, 팀 교환, 일시 정지, 재접속 및 방장 승계를 검사한다. 브라우저는 SDK를 사용하고 가입·갱신 HTTP 응답은 Playwright에서 재현한다. JWT보다 1초 늦은 SDK 만료 시각도 검사한다. 렌더링 반복은 제한되므로 FPS 시험과 분리한다.
+- `npm run load:gateway -- --auth`로 두 방에서 실제 시간 60초 경기를 진행한다. 가상 참가자 20명이 같은 시간대에 서명된 토큰을 갱신한다. 각 방 전원 결과 일치, 두 경기와 참가자 20명 저장, 비공개 재화 및 정산 기록 0건을 검사한다.
+- 테스트의 JOSE 서명 키, JWKS와 auth.users·auth.sessions는 매번 새로 만든다. 실제 SQL 스키마를 PGlite에 적용하고 단일 DB 연결의 트랜잭션을 직렬화한다. 원격 PostgreSQL의 동시성, 네트워크 장애와 Supabase 실계정은 별도 검증한다.
+
 ## 0.1.7 · Caddy 루프백과 독립 실행 시험
 
 1. `npm run build`, `npm run build:practice`, `npm test`로 양쪽 빌드와 단위·통합 시험을 확인한다. `node --import tsx tests/load/encoding.ts`는 같은 기준 프레임 공유가 직렬화에 미치는 영향만 측정한다.

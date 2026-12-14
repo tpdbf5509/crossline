@@ -20,6 +20,7 @@ test('JWT validates asymmetric signature, issuer, subject, session, expiry, role
   assert.equal((await auth.verify(await sign())).uid, uid)
   for (const change of [
     { exp: 1 },
+    { exp: claims.exp + 0.5 },
     { iss: 'bad' },
     { role: 'service_role' },
     { sub: '' },

@@ -6,7 +6,7 @@ import { ready, spawn } from '../../packages/simulation/index.ts'
 import { Room } from '../../apps/game-server/src/room.ts'
 
 await ready
-test('v3 frame reuse keeps per-peer input ACKs, baseline fallback and queued bytes intact', () => {
+test('v4 frame reuse keeps per-peer input ACKs, baseline fallback and queued bytes intact', () => {
   const f = { tick: 10, time: 125, phase: 1, chaos: 0, red: 0, blue: 0 }
   const a = spawn(1, 0),
     b = spawn(2, 1)

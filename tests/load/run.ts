@@ -10,9 +10,17 @@ import assert from 'node:assert/strict'
 const users = Number(process.argv[2] || 20),
   seconds = Number(process.argv[3] || 30)
 assert(users >= 1 && users <= 20 && seconds > 0 && seconds <= 1800)
+const auth = process.argv.includes('--auth')
+if (auth)
+  assert(
+    process.argv.includes('--gateway') && process.argv.includes('--round'),
+    'Use --auth with --gateway --round',
+  )
 const worker = fork(
   new URL('./worker.ts', import.meta.url),
-  process.argv.filter((arg) => arg === '--profile' || arg === '--warm' || arg === '--gateway'),
+  process.argv.filter(
+    (arg) => arg === '--auth' || arg === '--profile' || arg === '--warm' || arg === '--gateway',
+  ),
   { execArgv: ['--import', 'tsx'] },
 )
 const sockets: WebSocket[] = [],
@@ -43,7 +51,10 @@ const invites = Array.from({ length: Math.ceil(users / 10) }, () => {
 
 let proxy: Awaited<ReturnType<typeof gateway>> | undefined
 try {
-  const [{ port }] = await once(worker, 'message')
+  const stopped = once(worker, 'exit').then(() => {
+    throw Error('worker stopped early')
+  })
+  const [{ port, sessions }] = await Promise.race([once(worker, 'message'), stopped])
   if (process.argv.includes('--gateway')) proxy = await gateway(port)
   const deadline = custom
     ? setTimeout(() => {
@@ -69,7 +80,11 @@ try {
           const leader = j % 10 === 0
           const invite = invites[Math.floor(j / 10)]
           let requested = false
-          ws.on('open', async () => {
+          ws.on('open', () => {
+            if (auth) ws.send(message('auth', { name: 'load' + j, token: sessions[j].initial }))
+            else void joinGame()
+          })
+          async function joinGame() {
             const join = custom
               ? leader
                 ? {
@@ -91,7 +106,7 @@ try {
                 hash: colliderHash,
               }),
             )
-          })
+          }
           ws.on('message', (raw: Buffer, binary) => {
             received += raw.length
             if (binary) {
@@ -105,6 +120,12 @@ try {
               ack = f.tick
             } else {
               const m = JSON.parse(raw.toString())
+              if (auth && m.type === 'authorized') void joinGame()
+              if (auth && m.type === 'renewSession') {
+                const renewal = message('renew', { token: sessions[j].next })
+                sent += renewal.length
+                ws.send(renewal)
+              }
               if (m.type === 'result') {
                 results.set(j, JSON.stringify(m))
                 if (results.size === users) finish()
@@ -181,13 +202,11 @@ try {
   await Promise.race([
     ...(fullRound ? [finished] : []),
     sleep((seconds + (fullRound ? 30 : 0)) * 1000, undefined, { ref: false }),
-    once(worker, 'exit').then(() => {
-      throw Error('worker stopped early')
-    }),
+    stopped,
   ])
   timers.forEach(clearTimeout)
   worker.send('stats')
-  const [report] = await once(worker, 'message')
+  const [report] = await Promise.race([once(worker, 'message'), stopped])
   if (fullRound && results.size !== users)
     console.error('round timeout', {
       duration: report.duration,
@@ -204,6 +223,17 @@ try {
       assert.equal(JSON.parse(results.get(j)!).stats.length, Math.min(users, 10))
     }
   }
+  if (auth)
+    assert.deepEqual(report.localAuth, {
+      renewals: users,
+      expiredSessions: 0,
+      rejectedSessions: 0,
+      storageFailures: 0,
+      matches: Math.ceil(users / 10),
+      players: users,
+      rewards: 0,
+      settlements: 0,
+    })
   console.log(
     JSON.stringify(
       {

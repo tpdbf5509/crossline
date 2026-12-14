@@ -209,11 +209,15 @@ export async function serve(
     ws.handleUpgrade(req, socket, head, (client) => ws.emit('connection', client))
   })
   const count = () => [...rooms.values()].reduce((n, r) => n + r.seats.size, 0)
+  const authStats = { renewals: 0, expiredSessions: 0, rejectedSessions: 0 }
   const heartbeats = new Map<WebSocket, number>()
   ws.on('connection', (socket) => {
     let room: Room | undefined, seat: Seat | undefined
     let paint = 0
-    let identity: { uid: string; expires: number } | undefined,
+    type Claim = Awaited<ReturnType<Services['authorize']>>
+    let identity: Claim | undefined,
+      sessionTimer: NodeJS.Timeout | undefined,
+      renewalRequested = false,
       busy = false
     let start = performance.now(),
       packets = 0,
@@ -225,7 +229,38 @@ export async function serve(
       if (seat) seat.rtt = Math.min(300, performance.now() - (heartbeats.get(socket) ?? performance.now()))
       heartbeats.set(socket, 0)
     })
+    function endSession(code: 4002 | 4003) {
+      if (socket.readyState !== WebSocket.OPEN) return
+      if (code === 4002) authStats.expiredSessions++
+      else authStats.rejectedSessions++
+      socket.close(code)
+    }
+    // One deadline per authenticated connection, including idle parties and
+    // spectators. Renew without detaching the seat or repeating the join handshake.
+    function bindSession(session: Claim) {
+      if (socket.readyState !== WebSocket.OPEN) return
+      clearTimeout(sessionTimer)
+      identity = session
+      renewalRequested = false
+      const lead = Math.min(120_000, (session.expires - session.issued) / 2)
+      function check() {
+        if (socket.readyState !== WebSocket.OPEN || identity !== session) return
+        const left = session.expires - Date.now()
+        if (left <= 0) return endSession(4002)
+        if (!renewalRequested && left <= lead) {
+          renewalRequested = true
+          socket.send(message('renewSession'))
+        }
+        sessionTimer = setTimeout(check, Math.min(2_147_483_647, renewalRequested ? left : left - lead))
+      }
+      // Deliver authorized/renewed before any immediate renewal notice.
+      sessionTimer = setTimeout(
+        check,
+        Math.max(1, Math.min(2_147_483_647, session.expires - Date.now() - lead)),
+      )
+    }
     socket.on('close', () => {
+      clearTimeout(sessionTimer)
       parties.remove(socket)
       heartbeats.delete(socket)
       if (room && seat?.socket === socket) room.leave(seat, performance.now())
@@ -248,9 +283,10 @@ export async function serve(
         socket.close(4008)
         return
       }
-      if (seat && seat.socket !== socket) return
+      if (socket.readyState !== WebSocket.OPEN || (seat && seat.socket !== socket)) return
+      if (identity && identity.expires <= Date.now()) return endSession(4002)
       if (binary) {
-        if (services && (!identity || identity.expires <= Date.now())) {
+        if (services && !identity) {
           socket.close(4002)
           return
         }
@@ -280,18 +316,42 @@ export async function serve(
           .then(async (session) => {
             await services.register(session.uid, m.name)
             paint = Math.max(0, paintKeys.indexOf(await services.paint(session.uid)))
-            identity = session
+            if (session.expires <= Date.now()) return endSession(4002)
+            bindSession(session)
             if (socket.readyState === 1) socket.send(message('authorized'))
           })
           .catch(() => {
             reject('세션 확인 실패')
-            socket.close(4003)
+            endSession(4003)
           })
           .finally(() => (busy = false))
         return
       }
-      if (services && m.type !== 'list' && (!identity || identity.expires <= Date.now()))
-        return reject('로그인이 필요합니다.')
+      if (m.type === 'renew' && services) {
+        const current = identity
+        if (!current || !renewalRequested || busy || typeof m.token !== 'string')
+          return reject('세션 갱신 요청 오류')
+        busy = true
+        services
+          .authorize(m.token)
+          .then((next) => {
+            if (socket.readyState !== WebSocket.OPEN) return
+            if (current.expires <= Date.now()) return endSession(4002)
+            if (
+              next.uid !== current.uid ||
+              next.session !== current.session ||
+              next.expires <= current.expires
+            )
+              return endSession(4003)
+            authStats.renewals++
+            bindSession(next)
+            socket.send(message('renewed'))
+          })
+          .catch(() => endSession(4003))
+          .finally(() => (busy = false))
+        return
+      }
+      if (services && m.type !== 'list' && !identity) return reject('로그인이 필요합니다.')
       if (raw instanceof Buffer && raw.length > 1024) return reject('요청 크기 초과')
       if (m.type === 'ping' && Number.isFinite(m.t)) return socket.send(message('pong', { t: m.t }))
       if (!room || !seat) {
@@ -542,6 +602,9 @@ export async function serve(
       connections: ws.clients.size,
       rooms: rooms.size,
       seats: count(),
+      ...authStats,
+      pendingResults: services?.pending.size ?? 0,
+      storageFailures: services?.failures ?? 0,
       reserved: [...rooms.values()].reduce(
         (n, r) => n + [...r.seats.values()].filter((s) => !s.socket).length,
         0,

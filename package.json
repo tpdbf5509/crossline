@@ -1,7 +1,7 @@
 {
   "name": "crossline",
   "private": true,
-  "version": "0.1.7",
+  "version": "0.1.8",
   "type": "module",
   "engines": {
     "node": ">=24.0.0"
@@ -16,6 +16,7 @@
     "build": "npm run check && node scripts/licenses.mjs && vite build apps/web",
     "start": "node --env-file-if-exists=.env --import tsx apps/game-server/src/main.ts",
     "start:dedicated": "node --experimental-transform-types apps/game-server/src/main.ts --dedicated",
+    "test:auth": "node --import tsx tests/e2e/authenticated.ts",
     "test:custom": "tsx tests/e2e/custom.ts",
     "package:server": "npm run scan && node scripts/package-server.mjs",
     "load:gateway": "tsx tests/load/run.ts 20 60 --warm --round --gateway",

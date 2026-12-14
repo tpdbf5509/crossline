@@ -48,6 +48,20 @@ export async function access() {
   if (!session) throw Error('auth')
   return session.access_token
 }
+// Supabase may have rotated the access token already. The refresh token
+// stays inside the SDK and is never passed to the game service.
+export async function renewAccess(previous: string) {
+  if (!client) throw Error('auth')
+  const auth = client.auth
+  const current = (await auth.getSession()).data.session
+  if (!current) throw Error('auth')
+  // expires_at can be reconstructed from rounded client time plus expires_in.
+  // Compare the in-memory credential itself, never estimates from two clocks.
+  if (current.access_token !== previous) return current.access_token
+  const { data, error } = await auth.refreshSession()
+  if (error || !data.session) throw Error('auth')
+  return data.session.access_token
+}
 function login() {
   dialog(
     'SUPABASE AUTH',

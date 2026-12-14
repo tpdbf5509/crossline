@@ -364,8 +364,8 @@
 | DB-015 | 14 | 경기 결과 저장 | supabase/schema.sql · apps/game-server/src/persistence.ts | tests/security/db.test.ts · 격리 DB | 검증 완료 |
 | DB-016 | 14 | 영구 친구 관계 | supabase/schema.sql · apps/game-server/src/persistence.ts | tests/security/db.test.ts | 구현 중 |
 | DB-017 | 14 | 관리자 작업 감사 | supabase/schema.sql · apps/game-server/src/persistence.ts | tests/security/db.test.ts | 구현 중 |
-| SEC-001 | 14–15 | JWT 서명 및 만료 | apps/game-server/src/auth.ts | tests/security/auth.test.ts | 검증 완료 |
-| SEC-002 | 14–15 | 세션 관리 | apps/game-server/src/server.ts | tests/integration/rooms.test.ts | 구현 중 |
+| SEC-001 | 14–15 | JWT 서명 및 만료 | apps/game-server/src/auth.ts | tests/security/auth.test.ts · tests/e2e/authenticated.ts | 검증 완료 |
+| SEC-002 | 14–15 | 세션 관리 | apps/game-server/src/server.ts · apps/web/src/account.ts · apps/web/src/play.ts | tests/integration/sessions.test.ts · tests/e2e/custom.ts | 구현 중 |
 | SEC-003 | 14–15 | 입력 검증 | apps/game-server/src/server.ts | tests/integration/rooms.test.ts | 구현 중 |
 | SEC-004 | 14–15 | 요청 빈도 제한 | apps/game-server/src/server.ts | tests/integration/rooms.test.ts | 구현 중 |
 | SEC-005 | 14–15 | SQL 주입 방지 | apps/game-server/src/persistence.ts | tests/security/db.test.ts | 구현 완료 |
@@ -445,6 +445,7 @@
 | MP-009 | 0.1.6 | 실제 친구들과 다른 회선에서 2대2·5대5 완주 | apps/game-server/src/server.ts · apps/web/src/play.ts | TEST_PLAN.md | 외부 설정 필요 |
 
 ## 판정 범위
+- 0.1.8에서는 SEC-001·002, NET-023 및 MP-001~006에 로컬 서명과 세션 갱신 시험을 추가했다. 실제 공급자와 세션 철회 시험이 남아 SEC-002를 구현 중으로 유지한다.
 - 0.1.7에서 기존 MP-001~006의 로컬 시험에 실제 Caddy, 별도 출처의 HTTPS·WSS, 배포 예시 보안 헤더, 설치된 전용 패키지를 추가했다. MP-007~009는 운영 VM, ARM64 및 실사용자 환경이 남아 있다. OPS-015 및 NET-013·015에는 구간 계측과 기준 프레임 재사용 검증을 추가했다. 같은 요구사항을 추가 집계하지 않는다.
 - MP-001~006, ROOM-005·006·012, OPS-012·015의 0.1.6 검증은 로컬 가상 참가자와 두 Chromium 컨텍스트, 테스트 TLS 릴레이 및 Node 자식 프로세스에서 확인한 범위다. 방장 권한은 비공개 방의 준비·시작·팀 교환·감독·일시 정지·이탈 승계에 한정한다. 실서비스 인증과 Caddy 배포, 장기 운영을 포함하지 않는다.
 - 0.1.5의 NET-016은 루프백에서 브라우저 정지와 게임 메시지 무응답을 구분하고, 정상 소켓 유지·입력 재개·재접속과 서버의 pong 누락 정리를 확인한 범위다. 실제 GPU와 외부 회선의 프레임 지연은 REV-004·013에 남겼다.

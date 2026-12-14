@@ -35,9 +35,12 @@ export class Identity {
       p.role !== 'authenticated' ||
       typeof p.session_id !== 'string' ||
       !uuid.test(p.session_id) ||
+      !Number.isSafeInteger(p.iat) ||
+      !Number.isSafeInteger(p.exp) ||
+      p.exp! <= p.iat! ||
       p.iat! > Date.now() / 1000 + 30
     )
       throw Error('claims')
-    return { uid: p.sub, session: p.session_id, expires: p.exp! * 1000 }
+    return { uid: p.sub, session: p.session_id, issued: p.iat! * 1000, expires: p.exp! * 1000 }
   }
 }

@@ -1,0 +1,91 @@
+{
+  "users": 20,
+  "gateway": true,
+  "custom": true,
+  "fullRound": true,
+  "synchronizedResults": 20,
+  "seconds": 60,
+  "frames": 38400,
+  "bad": 0,
+  "disconnected": 0,
+  "rx": 9765.4351,
+  "tx": 1170.7026,
+  "rtt": {
+    "n": 2420,
+    "mean": 5.2378,
+    "p95": 19.1268,
+    "p99": 91.5437,
+    "max": 236.7546,
+    "over": 139
+  },
+  "jitter": {
+    "n": 2400,
+    "mean": 8.4218,
+    "p95": 42.7269,
+    "p99": 183.0497,
+    "max": 235.6776,
+    "over": 215
+  },
+  "memory": [
+    551.4322,
+    601.2396
+  ],
+  "warmupMs": 699.9978,
+  "ticks": 4172,
+  "dropped": 15,
+  "times": {
+    "n": 4172,
+    "mean": 1.9423,
+    "p95": 5.8465,
+    "p99": 23.5736,
+    "max": 233.3508,
+    "over": 60
+  },
+  "delays": {
+    "n": 4172,
+    "mean": 3.3151,
+    "p95": 20.7373,
+    "p99": 43.2206,
+    "max": 225.5523,
+    "over": 289
+  },
+  "loopP95": 15.3027,
+  "connections": 20,
+  "rooms": 2,
+  "duration": 60.9245,
+  "hz": 62.996,
+  "cpuPercent": 17.6331,
+  "rssMB": 605.8271,
+  "objects": [
+    {
+      "players": 10,
+      "tick": 4172,
+      "score": [
+        2,
+        1
+      ],
+      "broken": 7,
+      "projectiles": 0
+    },
+    {
+      "players": 10,
+      "tick": 4166,
+      "score": [
+        2,
+        2
+      ],
+      "broken": 6,
+      "projectiles": 0
+    }
+  ],
+  "localAuth": {
+    "renewals": 20,
+    "expiredSessions": 0,
+    "rejectedSessions": 0,
+    "storageFailures": 0,
+    "matches": 2,
+    "players": 20,
+    "rewards": 0,
+    "settlements": 0
+  }
+}

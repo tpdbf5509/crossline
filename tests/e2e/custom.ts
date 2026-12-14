@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+import { setTimeout as sleep } from 'node:timers/promises'
 import { gateway } from '../load/gateway.ts'
 import { readFile } from 'node:fs/promises'
 import { build, preview } from 'vite'
@@ -13,6 +15,11 @@ import { message } from '../../packages/protocol/index.ts'
 const size = process.argv.includes('--five') ? 5 : 2
 const tls = process.argv.includes('--gateway')
 const origin = (tls ? 'https' : 'http') + '://127.0.0.1:3013'
+const identity = process.argv.includes('--auth')
+  ? await (await import('./identity.ts')).localIdentity()
+  : undefined
+if (identity) assert(tls, 'Use --auth with --gateway')
+let nextUser = 0
 const server = await serve(3014, [origin], { serveWeb: false, tlsProxy: tls })
 let proxy: Awaited<ReturnType<typeof gateway>> | undefined
 let front: Awaited<ReturnType<typeof preview>> | undefined
@@ -31,7 +38,9 @@ async function setup() {
   if (proxy) {
     const template = JSON.parse(await readFile('deploy/vercel.static.json', 'utf8'))
     for (const { key, value } of template.headers[0].headers)
-      headers[key] = value.replaceAll('game.example.com', new URL(api).host)
+      headers[key] = value
+        .replaceAll('game.example.com', new URL(api).host)
+        .replaceAll('https://project.example.com', identity?.url ?? 'https://project.example.com')
   }
   front = await preview({
     ...web,
@@ -59,7 +68,58 @@ async function open(url: string) {
     const raf = requestAnimationFrame.bind(window)
     window.requestAnimationFrame = (fn) => (fn.toString().includes('requestAnimationFrame(') ? 1 : raf(fn))
   })
+  let refreshed = false,
+    renewed = false
+  if (identity) {
+    const user = nextUser++
+    const api = new URL(proxy!.url.replace('wss:', 'https:')).origin
+    const refresh = randomUUID()
+    // The SDK runs unmodified. Local routes replace the external signup and
+    // refresh endpoints and block all other outbound requests.
+    await page.route('**/*', async (route) => {
+      const req = route.request()
+      const target = new URL(req.url())
+      if ([api, origin].includes(target.origin)) return route.continue()
+      if (target.origin !== identity.url || !['/auth/v1/signup', '/auth/v1/token'].includes(target.pathname))
+        return route.abort()
+      const headers = {
+        'Access-Control-Allow-Origin': origin,
+        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Headers': req.headers()['access-control-request-headers'] ?? '*',
+      }
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
+      if (req.method() !== 'POST') return route.abort()
+      if (target.pathname.endsWith('/token')) {
+        if (req.postDataJSON()?.refresh_token !== refresh) return route.abort()
+        refreshed = true
+      }
+      const expires = refreshed ? 600 : 118
+      await route.fulfill({
+        headers,
+        json: {
+          access_token: await identity.sign(user, expires),
+          refresh_token: refresh,
+          expires_in: expires,
+          // An SDK-derived expiry may be a second later than the signed JWT.
+          expires_at: Math.floor(Date.now() / 1000) + expires + 1,
+          token_type: 'bearer',
+          user: {
+            id: identity.users[user].uid,
+            is_anonymous: true,
+            aud: 'authenticated',
+            role: 'authenticated',
+            app_metadata: {},
+            user_metadata: {},
+          },
+        },
+      })
+    })
+  }
   page.on('websocket', (socket) => {
+    if (identity)
+      socket.on('framereceived', ({ payload }) => {
+        if (typeof payload === 'string' && JSON.parse(payload).type === 'renewed') renewed = true
+      })
     if (proxy && socket.url() !== proxy.url) errors.push('unexpected WebSocket URL')
   })
   const response = await page.goto(url)
@@ -68,7 +128,19 @@ async function open(url: string) {
     assert(await page.evaluate(() => window.isSecureContext))
   }
   await page.waitForSelector('#status .ok')
-  return page
+  if (identity) {
+    await page.click('#guest', { timeout: 12000 })
+    await page.waitForSelector('#guest', { state: 'detached', timeout: 12000 })
+  }
+  return {
+    page,
+    async checkRenewal() {
+      if (!identity) return
+      const end = Date.now() + 7000
+      while (!renewed && Date.now() < end) await sleep(30)
+      assert(refreshed && renewed, 'SDK token renewal and WSS acknowledgement')
+    },
+  }
 }
 async function ready(page: Page) {
   await page.click('#ready')
@@ -77,7 +149,7 @@ async function ready(page: Page) {
 try {
   await setup()
   await mkdir('test-results', { recursive: true })
-  const host = await open(origin)
+  const { page: host, checkRenewal: checkHost } = await open(origin)
   await host.click('#create')
   await host.selectOption('#teamSize', String(size))
   await host.click('#body .primary')
@@ -88,10 +160,12 @@ try {
   const link = await host.evaluate(() => navigator.clipboard.readText())
   const room = [...server.rooms.values()][0]
   assert(link === origin + '/#room=' + room.code)
-  const guest = await open(link)
+  await checkHost()
+  const { page: guest, checkRenewal: checkGuest } = await open(link)
   await guest.fill('#joinName', '초대 친구')
   await guest.click('#via')
   await guest.waitForSelector('#moveTeam')
+  await checkGuest()
   await guest.click('#moveTeam')
   await host.waitForSelector('#teams > div:first-child [data-seat="2"]')
   await guest.click('#moveTeam')
@@ -103,6 +177,10 @@ try {
   )) {
     const socket = new WebSocket(proxy?.url ?? 'ws://127.0.0.1:3014/ws', { origin, ca: proxy?.ca })
     await once(socket, 'open')
+    if (identity) {
+      socket.send(message('auth', { token: await identity.sign(nextUser++), name }))
+      assert(JSON.parse((await once(socket, 'message'))[0].toString()).type === 'authorized')
+    }
     socket.send(
       message('join', {
         ...defaults,
@@ -160,6 +238,7 @@ try {
     size,
     'v',
     size,
+    identity ? 'local SDK login + JWT renewal' : 'local guest',
     'two browsers, invite, move/swap, ready, lock, pause, reconnect, host transfer',
   )
 } finally {
@@ -167,4 +246,5 @@ try {
   await proxy?.close()
   await server.close()
   await front?.close()
+  await identity?.close()
 }

@@ -7,8 +7,11 @@ if (process.argv.includes('--warm')) {
   await warmup()
   warmupMs = performance.now() - at
 }
-const report = process.argv.includes('--profile') ? (await import('./profile.ts')).profileTicks() : null
+const takeProfile = process.argv.includes('--profile') ? (await import('./profile.ts')).profileTicks() : null
 const tls = process.argv.includes('--gateway')
+const identity = process.argv.includes('--auth')
+  ? await (await import('../e2e/identity.ts')).localIdentity()
+  : undefined
 const s = await serve(0, [tls ? webOrigin : 'http://localhost'], { serveWeb: false, tlsProxy: tls })
 let cpu = process.cpuUsage(),
   start = performance.now(),
@@ -23,7 +26,17 @@ const watch = setInterval(() => {
     process.exit(1)
   }
 }, 30000)
-process.send!({ port: s.port })
+// Generated for this test process only. Lifetime puts the renewal burst
+// roughly 15s into a 60s round, never in the lobby.
+const sessions = identity
+  ? await Promise.all(
+      identity.users.slice(0, 20).map(async (_, i) => ({
+        initial: await identity.sign(i, 140),
+        next: await identity.sign(i),
+      })),
+    )
+  : undefined
+process.send!({ port: s.port, sessions })
 process.on('message', async (cmd) => {
   if (cmd && typeof cmd === 'object' && 'seconds' in cmd && typeof cmd.seconds === 'number') {
     // Test-only match duration and score ceiling. Clients cannot set either to these values.
@@ -39,10 +52,10 @@ process.on('message', async (cmd) => {
   }
   const used = process.cpuUsage(cpu),
     duration = (performance.now() - start) / 1000
-  const profile = report?.()
+  const profile = takeProfile?.()
   const stats = s.stats()
   clearInterval(watch)
-  process.send!({
+  const report = {
     memory,
     profile,
     warmupMs,
@@ -58,7 +71,26 @@ process.on('message', async (cmd) => {
       broken: r.arena.broken.size,
       projectiles: r.shots.length,
     })),
-  })
+  }
+  if (identity) {
+    const end = performance.now() + 5000
+    while (s.status().pendingResults) {
+      if (performance.now() > end) throw Error('storage deadline')
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    }
+    const { rows } = await identity.db.query<Record<string, number>>(`
+      select (select count(*)::int from arena.matches) as matches,
+             (select count(*)::int from arena.match_players) as players,
+             (select count(*)::int from arena.currency_ledger) as rewards,
+             (select count(*)::int from arena.match_settlements) as settlements
+    `)
+    const { renewals, expiredSessions, rejectedSessions, storageFailures } = s.status()
+    process.send!({
+      ...report,
+      localAuth: { renewals, expiredSessions, rejectedSessions, storageFailures, ...rows[0] },
+    })
+  } else process.send!(report)
   await s.close()
+  await identity?.close()
   process.disconnect()
 })
