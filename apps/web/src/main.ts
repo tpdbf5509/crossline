@@ -6,6 +6,7 @@ import { locker, lobby, resize, animateHero, switchTab, showHero, showWeapon } f
 import { tone, unlock, music } from './audio.ts'
 import {
   defaults,
+  HP,
   maps,
   modeNames,
   liveModes,
@@ -20,6 +21,7 @@ import { endpoint, apiUrl, practiceOnly, pending, badSettings } from './config.t
 import { message } from '../../../packages/protocol/index.ts'
 import { connect, renderMatch } from './play.ts'
 
+$('#hp small').textContent = '/ ' + HP
 const modes = modeNames,
   en = ['TEAM DEATHMATCH', 'FREE FOR ALL', 'COMIC BRAWL', 'BATTLE ROYALE', 'PLANT & DEFUSE', 'CONTROL']
 let mode: LiveMode = 'tdm',
@@ -85,7 +87,7 @@ function preview(i: number) {
   $('#weapon-stats').textContent =
     '피해 ' +
     g.damage +
-    (g.pellets > 1 ? ' × ' + g.pellets : '') +
+    (g.pellets > 1 ? ' × ' + g.pellets : g.id === 'sr01' ? ' · 헤드 ' + HP : '') +
     (g.mag ? '　 /　 탄창 ' + g.mag + '　 /　 장전 ' + (g.reload / 64).toFixed(1) + '초' : '　 /　 근접')
   $('#weapon-grid').replaceChildren(
     ...gear.map((g, j) => {

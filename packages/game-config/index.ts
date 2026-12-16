@@ -5,7 +5,7 @@ export const VERSION = 4,
   CAP = 20,
   ROOM_CAP = 10,
   GRACE = 60000,
-  HP = 250
+  HP = 100
 export const modes = ['tdm', 'dm', 'brawl', 'royale', 'device', 'control'] as const
 export type Mode = (typeof modes)[number]
 export const liveModes = modes
@@ -30,6 +30,7 @@ function weapon(
   id: string,
   name: string,
   damage: number,
+  coverDamage: number,
   ms: number,
   mag: number,
   seconds: number,
@@ -41,6 +42,7 @@ function weapon(
     id,
     name,
     damage,
+    coverDamage,
     delay: Math.ceil((ms * HZ) / 1000),
     mag,
     reload: Math.ceil(seconds * HZ),
@@ -50,16 +52,16 @@ function weapon(
   }
 }
 export const gear = [
-  weapon('ar01', '돌격소총', 15, 150, 30, 2, 0xff642a),
-  weapon('smg01', '기관단총', 10, 100, 35, 1.8, 0x25dac7),
-  weapon('sr01', '저격총', 100, 1100, 5, 2.8, 0x8f84ff),
-  weapon('sg01', '산탄총', 12, 800, 6, 2.5, 0xf8425d, 22, 6),
-  weapon('hg01', '권총', 25, 300, 12, 1.5, 0xffb515),
-  weapon('mg01', '미니건', 8, 80, 100, 4, 0x72a6ff),
-  weapon('rl01', '로켓 발사기', 100, 1500, 1, 2.5, 0xed4352),
-  weapon('banana01', '바나나 발사기', 20, 650, 6, 2, 0xffd22a),
-  weapon('pan01', '프라이팬', 65, 650, 0, 0, 0x687389, 2.8),
-  weapon('bat01', '야구방망이', 55, 550, 0, 0, 0xfa9620, 3.1),
+  weapon('ar01', '돌격소총', 6, 15, 150, 30, 2, 0xff642a),
+  weapon('smg01', '기관단총', 4, 10, 100, 35, 1.8, 0x25dac7),
+  weapon('sr01', '저격총', 70, 100, 1100, 5, 2.8, 0x8f84ff),
+  weapon('sg01', '산탄총', 13, 8, 800, 6, 2.5, 0xf8425d, 22, 9),
+  weapon('hg01', '권총', 10, 25, 300, 12, 1.5, 0xffb515),
+  weapon('mg01', '미니건', 3, 8, 80, 100, 4, 0x72a6ff),
+  weapon('rl01', '로켓 발사기', 40, 100, 1500, 1, 2.5, 0xed4352),
+  weapon('banana01', '바나나 발사기', 8, 20, 650, 6, 2, 0xffd22a),
+  weapon('pan01', '프라이팬', 26, 65, 650, 0, 0, 0x687389, 2.8),
+  weapon('bat01', '야구방망이', 22, 55, 550, 0, 0, 0xfa9620, 3.1),
 ]
 export const Key = {
   W: 1,

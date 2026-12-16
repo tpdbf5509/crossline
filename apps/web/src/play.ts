@@ -352,8 +352,7 @@ async function renew(ws: WebSocket) {
   }
 }
 async function open(g: Session, partyWs?: WebSocket) {
-  const practice =
-    practiceOnly ? await import('./practice.ts').catch(() => null) : null
+  const practice = practiceOnly ? await import('./practice.ts').catch(() => null) : null
   if (game !== g) return
   if (practiceOnly && !practice) {
     game = undefined
@@ -525,7 +524,7 @@ async function open(g: Session, partyWs?: WebSocket) {
         if ('localPose' in ws && m.from === g.id) g.view.localFire(m.weapon)
         if (m.from === g.id) g.view.cycling = m.weapon
         g.clips.shot(m)
-        g.view.shot(m.o, m.end, m.weapon, m.from === g.id, m.wall)
+        g.view.shot(m.o, m.end, m.weapon, m.from === g.id, m.wall, g.arena)
         break
       case 'objective':
         g.objective = m.data
@@ -975,7 +974,7 @@ export function renderMatch(t: number, dt: number, fps: number) {
     f = g?.latest
   if (!g || !f) return
   if (g.ended) {
-    const sample = g.clips.sample(t, (e) => g.view.shot(e.o, e.end, e.weapon, false, e.wall))
+    const sample = g.clips.sample(t, (e) => g.view.shot(e.o, e.end, e.weapon, false, e.wall, g.arena))
     const actor = sample?.frame.players.get(sample.focus)
     if (sample && actor) {
       dashboard(actor, actor.yaw)
@@ -1128,8 +1127,6 @@ export function renderMatch(t: number, dt: number, fps: number) {
   const deg = Math.round((360 - (look.yaw * 180) / Math.PI) % 360)
   $('#compass').textContent =
     '· · ' + ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW', 'N'][Math.round(deg / 45)] + ' ' + deg + '° · ·'
-  $('#net').textContent = prefs.net
-    ? (practiceOnly ? '연습　' : g.ping + ' MS　') + fps + ' FPS'
-    : ''
+  $('#net').textContent = prefs.net ? (practiceOnly ? '연습　' : g.ping + ' MS　') + fps + ' FPS' : ''
   if (t >= g.noticeUntil) $('#notice').textContent = ''
 }

@@ -2,6 +2,12 @@
 
 [개발 지침](AGENTS.md) · [디자인 지침](DESIGN_GUIDE.md) · [현재 개발 진행서](IMPLEMENTATION_CHECKLIST.md) · [통합 기획서](docs/COMIC_FPS_GAME_DESIGN.md)
 
+## 0.1.10 · 로컬 전투 업데이트
+
+기본 체력은 100이다. 저격총의 직접 헤드샷과 산탄총의 근거리 전탄 명중은 한 번에 상대를 처치한다. [세부 수치](CHANGELOG.md) · [검증 방법](TEST_PLAN.md)
+
+서버와 웹을 같은 버전으로 실행한다. 아래 공개 웹에는 이 변경이 반영되지 않았다.
+
 ## 0.1.9 · 멀티플레이 웹 클라이언트
 
 [웹 열기](https://crossline-multiplayer.vercel.app/) · [클라우드 연결 순서](docs/DEPLOYMENT.md)
@@ -10,7 +16,7 @@
 
 [전용 서버 안내](docs/DEDICATED.md) · [서버만 설치](deploy/README.md) · [WSS 경기 측정](PERFORMANCE_REPORT.md)
 
-Node 24가 설치된 Linux에서 `npm ci`, `npm run build`, `npm run package:server`를 실행하면 `dist/crossline-dedicated-0.1.9.tar.gz`가 만들어진다. 서버 배포본에는 실행에 필요한 TypeScript, 운영 설정 예시, 잠금 파일과 무결성 목록이 들어 있다. 프론트는 별도로 빌드한다. 공개 멀티플레이 서비스는 아직 배포하지 않았다.
+Node 24가 설치된 Linux에서 `npm ci`, `npm run build`, `npm run package:server`를 실행하면 `dist/crossline-dedicated-0.1.10.tar.gz`가 만들어진다. 서버 배포본에는 실행에 필요한 TypeScript, 운영 설정 예시, 잠금 파일과 무결성 목록이 들어 있다. 프론트는 별도로 빌드한다. 공개 멀티플레이 서비스는 아직 배포하지 않았다.
 
 로컬 플레이는 `npm run dev` 후 http://127.0.0.1:3000 에서 방 만들기 → 비공개 → 팀 데스매치 → 2대2 또는 5대5를 선택한다. 프로토콜 v4에서 연결을 유지한 채 로그인 세션을 갱신한다. [인증과 부하 시험](TEST_PLAN.md)은 임시 서명 키와 격리된 PostgreSQL을 사용한다.
 

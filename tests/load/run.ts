@@ -10,6 +10,8 @@ import assert from 'node:assert/strict'
 const users = Number(process.argv[2] || 20),
   seconds = Number(process.argv[3] || 30)
 assert(users >= 1 && users <= 20 && seconds > 0 && seconds <= 1800)
+const balance = process.argv.includes('--balance')
+const shots = { sniper: 0, shotgun: 0 }
 const auth = process.argv.includes('--auth')
 if (auth)
   assert(
@@ -78,6 +80,7 @@ try {
           ws.on('error', reject)
           ws.on('close', () => disconnected++)
           const leader = j % 10 === 0
+          const weapon = balance ? (j % 5 < 2 ? 2 : 3) : j % 5 === 4 ? 6 : 0
           const invite = invites[Math.floor(j / 10)]
           let requested = false
           ws.on('open', () => {
@@ -100,7 +103,7 @@ try {
                 ...defaults,
                 ...join,
                 name: 'load' + j,
-                weapon: j % 5 === 4 ? 6 : 0,
+                weapon,
                 skin: 0,
                 mapVersion,
                 hash: colliderHash,
@@ -120,6 +123,10 @@ try {
               ack = f.tick
             } else {
               const m = JSON.parse(raw.toString())
+              if (balance && m.type === 'shot' && m.from === id) {
+                assert.equal(m.weapon, weapon)
+                shots[weapon === 2 ? 'sniper' : 'shotgun']++
+              }
               if (auth && m.type === 'authorized') void joinGame()
               if (auth && m.type === 'renewSession') {
                 const renewal = message('renew', { token: sessions[j].next })
@@ -172,7 +179,7 @@ try {
                       (id % 2 ? 0 : 3) +
                       (id === 1 || id === 2 ? (id % 2 ? 0 : Math.PI - 3) : 0.1 * Math.sin(t + j)),
                     pitch: id === 1 || id === 2 ? -0.012 : -0.04,
-                    weapon: j % 5 === 4 ? 6 : 0,
+                    weapon,
                     ack,
                   })
                   ws.send(packet)
@@ -242,6 +249,7 @@ try {
         custom,
         fullRound,
         synchronizedResults: results.size,
+        shots: balance ? shots : undefined,
         seconds,
         frames,
         bad,
@@ -256,6 +264,7 @@ try {
       2,
     ),
   )
+  if (balance && users >= 3 && fullRound) assert(shots.sniper && shots.shotgun)
   assert.equal(report.rooms, Math.ceil(users / 10))
   assert.equal(report.connections, users)
   assert.equal(bad + disconnected, 0)

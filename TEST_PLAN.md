@@ -1,5 +1,11 @@
 # 검증 계획
 
+## 0.1.10 · 체력과 산탄 판정
+
+1. `npm test`로 시작·리스폰 체력 100, 일반 몸통 처치 시간, 저격총 직접 헤드샷과 몸통, 9개의 서로 다른 판정, 합산 피해와 점수, 거리 감쇠, 벽, 재발사 간격, 개인 연습을 검증한다.
+2. `npm run build:cloud` 후 서버 미설정 상태에서 `BROWSER_WAIT_MS=80000 node --import tsx tests/e2e/practice.ts --cloud`로 HUD와 장비별 탄약 소비를 확인한다.
+3. 로컬 Caddy를 설치하고 `node --import tsx tests/load/run.ts 20 60 --warm --round --gateway --auth --balance`로 저격총 8명과 산탄총 12명을 두 방에 배치한다. 발사 수는 발사자 본인이 받은 이벤트로 집계한다. 방별 결과 일치, 끊김, 틱 처리 시간과 실측 주기를 확인한다. 같은 명령에 `--profile`을 추가하면 발사 처리 시간과 가장 느린 틱의 구간별 비용을 기록한다.
+
 ## 0.1.9 · 클라우드 클라이언트
 
 - `npm run build:cloud` 후 `node --import tsx tests/e2e/practice.ts --cloud`로 미연결 안내, 외부 소켓 0건 및 사격장 입장·복귀를 검사한다. `node tests/e2e/stage.ts`는 임시 디렉터리에서 설정 누락·부분 입력·평문·정상 조합을 검사한다.

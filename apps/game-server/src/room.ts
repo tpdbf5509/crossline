@@ -11,6 +11,7 @@ import {
   Arena,
   spawn,
   dir,
+  pelletDirection,
   eye,
   height,
   bodyReach,
@@ -25,6 +26,7 @@ import {
   type Ride,
   idle,
   HZ,
+  HP,
   defaults,
   GRACE,
   ROOM_CAP,
@@ -449,25 +451,35 @@ export class Room {
     const past = this.history.get(this.state.tick - lag)
     const lift = p.kick * 0.00018
     if (w < 6) p.kick = Math.min(90, p.kick + (p.flags & K.Ads ? 11 : 17))
-    const spread = (w === 3 ? 0.09 : 0) + (p.flags & 15 ? 0.009 : 0) + (p.flags & K.Ads ? 0 : 0.003)
+    const spread = (p.flags & 15 ? 0.009 : 0) + (p.flags & K.Ads ? 0 : 0.003)
+    const axis = dir(p.yaw + (Math.random() - 0.5) * spread, p.pitch + lift + (Math.random() - 0.5) * spread)
+    // Resolve an entire volley before removing a defeated target from subsequent traces.
+    const hits =
+      g.pellets > 1 ? new Map<Player, { amount: number; head: boolean; kind: string }>() : undefined
+    const impact = (q: Player, amount: number, head: boolean, kind: string) => {
+      if (!hits) return this.damage(p, q, amount, head, kind)
+      const prev = hits.get(q)
+      if (!prev) hits.set(q, { amount, head, kind })
+      else {
+        prev.amount += amount
+        prev.head ||= head
+        if (kind === 'hit') prev.kind = kind
+      }
+    }
+    // Full damage through five game units, tapering to 40% at fourteen.
+    const damageAt = (distance: number) =>
+      g.pellets > 1 ? g.damage * (1 - 0.6 * Math.min(1, Math.max(0, (distance - 5) / 9))) : g.damage
     for (let j = 0; j < g.pellets; j++) {
-      const direction = dir(
-        p.yaw + (Math.random() - 0.5) * spread,
-        p.pitch + lift + (Math.random() - 0.5) * spread,
-      )
+      const direction = pelletDirection(axis, j, g.pellets)
       const hit = this.trace(p, o, direction, g.range, past)
       if (!j)
         this.broadcast('shot', { from: p.id, o, end: add(o, direction, hit.d), weapon: w, wall: hit.block })
       if (hit.target) {
         const q = hit.target,
           back = melee && Math.cos(p.yaw - q.yaw) > 0.7 && hit.d < 1.65
-        this.damage(
-          p,
-          q,
-          back ? 250 : Math.round(g.damage * (hit.head && w < 8 ? 1.5 : 1)),
-          hit.head && w < 8,
-          back ? 'sneak' : 'hit',
-        )
+        const head = hit.head && w < 8
+        const lethal = back || (head && g.id === 'sr01')
+        impact(q, lethal ? HP : Math.round(damageAt(hit.d) * (head ? 1.5 : 1)), head, back ? 'sneak' : 'hit')
         if (w >= 8) {
           q.vx += v.x * 12
           q.vz += v.z * 12
@@ -475,7 +487,7 @@ export class Room {
         }
       } else {
         const material = this.arena.blocks[hit.block]?.kind
-        this.smash(hit.block, g.damage)
+        this.smash(hit.block, g.coverDamage)
         if (w >= 6 || !['steel', 'glass', 'door'].includes(material)) continue
         const point = add(o, direction, hit.d)
         const bounce = material === 'steel'
@@ -488,9 +500,15 @@ export class Room {
         const follow = this.trace(p, point, next, g.range - hit.d, past, hit.block)
         if (!j) this.broadcast('trail', { o: point, end: add(point, next, follow.d), bounce })
         if (follow.target)
-          this.damage(p, follow.target, Math.ceil(g.damage * 0.5), false, bounce ? 'bounce' : 'pierce')
+          impact(
+            follow.target,
+            Math.ceil(damageAt(hit.d + follow.d) * 0.5),
+            false,
+            bounce ? 'bounce' : 'pierce',
+          )
       }
     }
+    if (hits) for (const [q, hit] of hits) this.damage(p, q, hit.amount, hit.head, hit.kind)
   }
   projectiles() {
     this.shots = this.shots.filter((a) => {
@@ -502,7 +520,7 @@ export class Room {
       if (hit.d === speed && --a.life) return true
       const o = { x: a.x, y: a.y, z: a.z }
       if (a.weapon === 6) {
-        this.smash(hit.block, 100)
+        this.smash(hit.block, gear[a.weapon].coverDamage)
         for (const q of this.players.values()) {
           const t = eye(q),
             d = distance(t, o)
@@ -511,10 +529,10 @@ export class Room {
           q.vx += ((t.x - o.x) * k) / (d || 1)
           q.vz += ((t.z - o.z) * k) / (d || 1)
           q.vy = k
-          this.damage(owner, q, Math.ceil(k * 6.66), false, 'boom')
+          this.damage(owner, q, Math.ceil((k / 15) * gear[a.weapon].damage), false, 'boom')
         }
       } else {
-        if (hit.target) this.damage(owner, hit.target, 20)
+        if (hit.target) this.damage(owner, hit.target, gear[a.weapon].damage)
         this.puddles.push({ ...o, y: 0, end: this.state.tick + 5 * HZ })
       }
       this.broadcast('burst', { o, weapon: a.weapon })
@@ -606,7 +624,7 @@ export class Room {
       q.vx += dx * 1.2
       q.vz += dz * 1.2
       q.vy = 5
-      this.damage(p, q, Math.round(Math.abs(p.travel) * 6), false, 'vehicle')
+      this.damage(p, q, Math.round(Math.abs(p.travel) * 2.4), false, 'vehicle')
       p.travel *= -0.24
     }
   }
@@ -641,8 +659,7 @@ export class Room {
     if (!busy && i.keys & K.Use && !(p.flags & K.Use)) this.interact(p)
     if (p.ride) this.impact(p)
     this.arena.move(p, i, this.players.values())
-    if (this.state.chaos === 3 && p.y < 0.1 && this.state.tick % 32 === 0)
-      this.damage(p, p, 12, false, 'lava')
+    if (this.state.chaos === 3 && p.y < 0.1 && this.state.tick % 32 === 0) this.damage(p, p, 5, false, 'lava')
     if (p.hp && !busy && !p.ride && i.keys & (K.Fire | K.Melee)) this.fire(p, s)
     const weapon = gear[p.weapon]
     if (

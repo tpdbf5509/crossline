@@ -103,7 +103,7 @@ export class Interaction {
         const o = eye(p),
           v = dir(p.yaw, p.pitch),
           h = this.r.trace(p, o, v, 5)
-        if (h.target) this.r.damage(p, h.target, 9, false, 'foam')
+        if (h.target) this.r.damage(p, h.target, 4, false, 'foam')
         this.r.broadcast('foam', { o, v })
       }
       return true
@@ -147,7 +147,7 @@ export class Interaction {
         const wall = this.r.arena.ray(item, v, 1).block
         if (wall >= 0 || item.y + v.y < 0.5 || victim || item.air >= HZ * 3) {
           if (victim && owner) {
-            this.r.damage(owner, victim, [45, 75, 36, 30][item.kind], false, 'prop')
+            this.r.damage(owner, victim, [18, 30, 14, 12][item.kind], false, 'prop')
             victim.vx = item.vx * 0.8
             victim.vz = item.vz * 0.8
           }

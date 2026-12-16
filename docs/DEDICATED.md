@@ -1,4 +1,4 @@
-# CROSSLINE 0.1.9 전용 서버 실행 안내
+# CROSSLINE 0.1.10 전용 서버 실행 안내
 
 운영 전용 패키지에서 `npm start -- --check`는 HTTP 포트를 열지 않고 검사를 마친다. 웹의 `npm run build:cloud`와 서버의 환경변수를 구분한다. [연결 순서와 배포 기록](DEPLOYMENT.md)을 따른다.
 

@@ -132,3 +132,33 @@ test('flat ground gives steady motion across every arena', () => {
     }
   }
 })
+
+test('private practice resolves the same sniper headshot and close shotgun volley as multiplayer', async () => {
+  for (const weapon of [2, 3]) {
+    const sim = new Practice()
+    try {
+      const hits: { head: boolean; amount: number; hp: number }[] = []
+      sim.onmessage = ({ data }) => {
+        if (typeof data !== 'string') return
+        const event = JSON.parse(data)
+        if (event.type === 'hit') hits.push(event)
+      }
+      sim.send(JSON.stringify({ type: 'join', action: 'practice', name: 'QA', skin: 0, weapon, weather: 0 }))
+      let seq = 0
+      if (weapon === 3) {
+        while (seq < 64) sim.send(pack({ ...idle(), seq: ++seq, keys: Key.W | Key.Run, weapon }))
+      }
+      sim.send(
+        pack({ ...idle(), seq: ++seq, keys: Key.Ads | Key.Fire, weapon, pitch: weapon === 3 ? -0.16 : 0 }),
+      )
+      await Promise.resolve()
+      assert.equal(hits.length, 1)
+      assert.equal(hits[0].head, weapon === 2)
+      assert.equal(hits[0].amount, weapon === 2 ? 100 : 117)
+      assert.equal(hits[0].hp, 0)
+      assert.equal(sim.localPose()!.kills, 1)
+    } finally {
+      sim.close()
+    }
+  }
+})

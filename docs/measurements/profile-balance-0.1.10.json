@@ -1,0 +1,325 @@
+{
+  "users": 20,
+  "gateway": true,
+  "custom": true,
+  "fullRound": true,
+  "synchronizedResults": 20,
+  "shots": {
+    "sniper": 275,
+    "shotgun": 372
+  },
+  "seconds": 60,
+  "frames": 38400,
+  "bad": 0,
+  "disconnected": 0,
+  "rx": 6220.3494,
+  "tx": 1171.1167,
+  "rtt": {
+    "n": 2400,
+    "mean": 1.2971,
+    "p95": 4.2982,
+    "p99": 14.1835,
+    "max": 28.4304,
+    "over": 21
+  },
+  "jitter": {
+    "n": 2380,
+    "mean": 1.4743,
+    "p95": 7.1037,
+    "p99": 16.4485,
+    "max": 28.2225,
+    "over": 31
+  },
+  "memory": [
+    575.8894,
+    615.8664
+  ],
+  "profile": {
+    "ticks": 4166,
+    "over": 13,
+    "withSnapshot": {
+      "n": 2083,
+      "mean": 1.1202,
+      "p95": 2.6256,
+      "p99": 7.4656,
+      "max": 50.7567,
+      "over": 8
+    },
+    "withoutSnapshot": {
+      "n": 2083,
+      "mean": 0.6325,
+      "p95": 1.3072,
+      "p99": 2.9528,
+      "max": 27.4844,
+      "over": 5
+    },
+    "firePerActiveTick": {
+      "n": 3841,
+      "mean": 0.0797,
+      "p95": 0.2311,
+      "p99": 1.8534,
+      "max": 23.9665,
+      "over": 1
+    },
+    "gc": {
+      "n": 54,
+      "mean": 3.5961,
+      "p95": 8.2165,
+      "p99": 21.8101,
+      "max": 21.8101,
+      "over": 1
+    },
+    "slowest": [
+      {
+        "number": 800,
+        "wallMs": 50.7567,
+        "cpuMs": 36.187,
+        "roomMs": [
+          27.952,
+          11.2886
+        ],
+        "snapshot": true,
+        "playerMs": 29.6442,
+        "moveMs": 17.3065,
+        "fireMs": 10.4433,
+        "historyAndSnapshotMs": 3.9388,
+        "binarySendMs": 2.6444,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 1256,
+        "wallMs": 49.7602,
+        "cpuMs": 37.086,
+        "roomMs": [
+          46.4855,
+          3.2253
+        ],
+        "snapshot": true,
+        "playerMs": 41.635,
+        "moveMs": 9.7658,
+        "fireMs": 23.9665,
+        "historyAndSnapshotMs": 2.9068,
+        "binarySendMs": 1.6884,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 668,
+        "wallMs": 30.2104,
+        "cpuMs": 23.542,
+        "roomMs": [
+          25.0374,
+          4.6613
+        ],
+        "snapshot": true,
+        "playerMs": 13.8894,
+        "moveMs": 8.999,
+        "fireMs": 0.4352,
+        "historyAndSnapshotMs": 8.0747,
+        "binarySendMs": 5.1532,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 341,
+        "wallMs": 27.4844,
+        "cpuMs": 7.654,
+        "roomMs": [
+          0.2671,
+          27.2086
+        ],
+        "snapshot": false,
+        "playerMs": 27.3944,
+        "moveMs": 27.2972,
+        "fireMs": 0.0267,
+        "historyAndSnapshotMs": 0.0201,
+        "binarySendMs": 0,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 1066,
+        "wallMs": 26.1216,
+        "cpuMs": 28.023,
+        "roomMs": [
+          19.3026,
+          5.8779
+        ],
+        "snapshot": true,
+        "playerMs": 7.5881,
+        "moveMs": 6.3335,
+        "fireMs": 0.2639,
+        "historyAndSnapshotMs": 11.7358,
+        "binarySendMs": 3.2195,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 3130,
+        "wallMs": 24.7052,
+        "cpuMs": 20.795,
+        "roomMs": [
+          14.7985,
+          9.7038
+        ],
+        "snapshot": true,
+        "playerMs": 6.4734,
+        "moveMs": 5.9597,
+        "fireMs": 0.1934,
+        "historyAndSnapshotMs": 16.2009,
+        "binarySendMs": 4.9684,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 1721,
+        "wallMs": 22.9462,
+        "cpuMs": 23.145,
+        "roomMs": [
+          20.4208,
+          1.6271
+        ],
+        "snapshot": false,
+        "playerMs": 19.0518,
+        "moveMs": 16.4027,
+        "fireMs": 0.7531,
+        "historyAndSnapshotMs": 0.3632,
+        "binarySendMs": 0,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 2527,
+        "wallMs": 22.7767,
+        "cpuMs": 3.285,
+        "roomMs": [
+          22.4847,
+          0.2855
+        ],
+        "snapshot": false,
+        "playerMs": 22.7284,
+        "moveMs": 22.7038,
+        "fireMs": 0.0104,
+        "historyAndSnapshotMs": 0.0139,
+        "binarySendMs": 0,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 1934,
+        "wallMs": 20.4257,
+        "cpuMs": 17.007,
+        "roomMs": [
+          17.7969,
+          1.3876
+        ],
+        "snapshot": true,
+        "playerMs": 11.6118,
+        "moveMs": 10.1106,
+        "fireMs": 0.9483,
+        "historyAndSnapshotMs": 4.6207,
+        "binarySendMs": 0.9134,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 16,
+        "wallMs": 18.2791,
+        "cpuMs": 12.239,
+        "roomMs": [
+          16.1101,
+          0.2841
+        ],
+        "snapshot": true,
+        "playerMs": 0,
+        "moveMs": 0,
+        "fireMs": 0,
+        "historyAndSnapshotMs": 0,
+        "binarySendMs": 10.3485,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 1981,
+        "wallMs": 15.9946,
+        "cpuMs": 7.448,
+        "roomMs": [
+          10.1637,
+          0.3412
+        ],
+        "snapshot": false,
+        "playerMs": 7.4813,
+        "moveMs": 4.3505,
+        "fireMs": 2.7858,
+        "historyAndSnapshotMs": 0.0387,
+        "binarySendMs": 0,
+        "gcOverlapMs": 0
+      },
+      {
+        "number": 1328,
+        "wallMs": 15.8413,
+        "cpuMs": 13.288,
+        "roomMs": [
+          12.0499,
+          2.2191
+        ],
+        "snapshot": true,
+        "playerMs": 8.6897,
+        "moveMs": 7.1113,
+        "fireMs": 0.5392,
+        "historyAndSnapshotMs": 3.667,
+        "binarySendMs": 2.1833,
+        "gcOverlapMs": 0
+      }
+    ]
+  },
+  "warmupMs": 193.7319,
+  "ticks": 4166,
+  "dropped": 2,
+  "times": {
+    "n": 4166,
+    "mean": 0.8773,
+    "p95": 1.9818,
+    "p99": 5.0765,
+    "max": 50.8315,
+    "over": 13
+  },
+  "delays": {
+    "n": 4166,
+    "mean": 0.9311,
+    "p95": 1.3558,
+    "p99": 9.322,
+    "max": 72.5188,
+    "over": 24
+  },
+  "loopP95": 10.9691,
+  "connections": 20,
+  "rooms": 2,
+  "duration": 60.0536,
+  "hz": 63.9262,
+  "cpuPercent": 10.9654,
+  "rssMB": 616.3907,
+  "objects": [
+    {
+      "players": 10,
+      "tick": 4166,
+      "score": [
+        5,
+        7
+      ],
+      "broken": 8,
+      "projectiles": 0
+    },
+    {
+      "players": 10,
+      "tick": 4164,
+      "score": [
+        10,
+        9
+      ],
+      "broken": 8,
+      "projectiles": 0
+    }
+  ],
+  "localAuth": {
+    "renewals": 20,
+    "expiredSessions": 0,
+    "rejectedSessions": 0,
+    "storageFailures": 0,
+    "matches": 2,
+    "players": 20,
+    "rewards": 0,
+    "settlements": 0
+  }
+}

@@ -9,6 +9,7 @@ import { $, prefs } from './ui.ts'
 import { chassis } from './vehicles.ts'
 import { CameraMotion } from './motion.ts'
 import {
+  HP,
   layouts,
   gear,
   paints,
@@ -21,7 +22,15 @@ import {
   controlPoints,
   itemSpots,
 } from '../../../packages/game-config/index.ts'
-import { dir, type Arena, eye, height, type Player, type XYZ } from '../../../packages/simulation/index.ts'
+import {
+  dir,
+  pelletDirection,
+  type Arena,
+  eye,
+  height,
+  type Player,
+  type XYZ,
+} from '../../../packages/simulation/index.ts'
 import { tone, shoot, listener } from './audio.ts'
 export type Member = {
   team?: number
@@ -191,7 +200,7 @@ export class View {
       p.obj.scale.y *= 2.1
     }
   }
-  shot(o: XYZ, end: XYZ, w: number, local: boolean, wall: number) {
+  shot(o: XYZ, end: XYZ, w: number, local: boolean, wall: number, arena?: Arena) {
     if (!local) this.soundAt(o, w)
     if (w >= 8) return
     const v = new T.Vector3().copy(end).sub(o)
@@ -203,11 +212,34 @@ export class View {
         .multiplyScalar(w === 6 ? 28 : 19)
       return
     }
-    const p = this.particle(o, lemon, 0.062, 0.018)
-    p.obj.position.lerp(end, 0.5)
-    p.obj.scale.z = v.length()
-    p.obj.lookAt(end.x, end.y, end.z)
-    if (wall >= 0) this.particle(end, ink, 3, 0.067)
+    const count = gear[w].pellets
+    const distance = v.length()
+    if (!distance) return
+    const axis = v.normalize()
+    const tip = new T.Vector3()
+    // Trim the near-camera section. Otherwise a line through the eye projects
+    // across the entire lower screen and the individual trails overlap.
+    const origin = new T.Vector3().copy(o)
+    const fan = count > 1 && local
+    if (fan) this.flash.getWorldPosition(origin)
+    const start = new T.Vector3()
+    for (let i = 0; i < count; i++) {
+      const direction = pelletDirection(axis, i, count)
+      // Only the server resolves player hits. Clip cosmetic side trails against scenery.
+      const surface = i && arena ? arena.ray(o, direction, wall >= 0 ? gear[w].range : distance) : undefined
+      tip.copy(o).addScaledVector(direction, surface?.distance ?? distance)
+      const length = surface?.distance ?? distance
+      start.copy(origin)
+      if (fan) start.lerp(tip, T.MathUtils.clamp(2 / length, 0.14, 0.65))
+      const width = fan ? T.MathUtils.clamp(length * 0.0016, 0.011, 0.027) : count > 1 ? 0.012 : 0.018
+      const p = this.particle(start, lemon, count > 1 ? 0.105 : 0.062, width)
+      p.obj.position.lerp(tip, 0.5)
+      p.obj.scale.z = start.distanceTo(tip)
+      p.obj.lookAt(tip)
+      if (fan) this.particle(tip, light, 0.105, Math.min(0.095, length * 0.008))
+      if ((surface?.block ?? wall) >= 0)
+        this.particle(tip, ink, count > 1 ? 1.5 : 3, count > 1 ? 0.044 : 0.067)
+    }
   }
   burst(o: XYZ, w: number) {
     if (w === 7) {
@@ -341,7 +373,7 @@ export class View {
       this.lastStep = t
       tone(Math.abs(me.x) > 15 ? 162 : 108, 0.11, me.flags & K.Slow ? 0.04 : 0.18, 'triangle')
     }
-    if (me.hp && me.hp < 65 && t - this.lastBeat > 820) {
+    if (me.hp && me.hp < HP * 0.26 && t - this.lastBeat > 820) {
       this.lastBeat = t
       tone(92, 0.34, 0.33)
     }
@@ -416,6 +448,7 @@ export class View {
     const reload = me.reload ? Math.sin((Math.PI * me.reload) / gear[me.weapon].reload) : 0
     poseWeapon(this.arms, model, focus, step, this.recoil, reload, cycle)
     this.scope.hidden = !this.arms.visible || !model.scoped || focus < 1
+    this.flash.scale.setScalar(me.weapon === 3 ? 0.073 : 0.121)
     this.flash.visible = this.recoil > 0.57 && me.weapon < 8
     this.flash.position.set(0, 0.014 - focus * 0.14, -0.41)
     this.recoil *= Math.exp(-dt * 18)

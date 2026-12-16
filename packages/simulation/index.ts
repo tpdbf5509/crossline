@@ -60,6 +60,24 @@ export const dir = (yaw: number, pitch: number) => ({
   y: Math.sin(pitch),
   z: -Math.cos(yaw) * Math.cos(pitch),
 })
+// The first ray is the axis carried by the existing shot event. Both views
+// and the room reconstruct the same alternating inner and outer pattern.
+export function pelletDirection(axis: XYZ, index: number, count: number) {
+  if (!index) return axis
+  const angle = ((index - 1) * 2 * Math.PI) / (count - 1)
+  const radius = index % 2 ? 0.035 : 0.066
+  const side = Math.cos(angle) * radius,
+    up = Math.sin(angle) * radius
+  const flat = Math.hypot(axis.x, axis.z)
+  const x = flat ? -axis.z / flat : 1,
+    z = flat ? axis.x / flat : 0
+  const scale = 1 / Math.hypot(1, radius)
+  return {
+    x: (axis.x + x * side - z * axis.y * up) * scale,
+    y: (axis.y + flat * up) * scale,
+    z: (axis.z + z * side + x * axis.y * up) * scale,
+  }
+}
 const rotation = (yaw: number) => ({ x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) })
 const identity = rotation(0)
 const terrainOnly = 0xffff0001

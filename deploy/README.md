@@ -1,6 +1,6 @@
 # CROSSLINE 전용 서버 패키지
 
-0.1.9 서버와 웹은 모두 프로토콜 v4를 사용한다. 인증 모드에서는 같은 사용자와 로그인 세션에서만 연결을 갱신한다. 운영 전용 DB 역할은 arena.session_active를 실행하고 auth.sessions의 id, user_id, not_after를 조회할 수 있어야 한다. 실제 권한은 별도 검토한다. 운영 상태에서 game_status의 expiredSessions, rejectedSessions와 storageFailures가 증가하는지 확인한다.
+0.1.10 서버와 웹은 프로토콜 v4를 사용한다. 체력과 산탄 효과가 일치하도록 양쪽 버전을 맞춘다. 인증 모드에서는 같은 사용자와 로그인 세션에서만 연결을 갱신한다. 운영 전용 DB 역할은 arena.session_active를 실행하고 auth.sessions의 id, user_id, not_after를 조회할 수 있어야 한다. 실제 권한은 별도 검토한다. 운영 상태에서 game_status의 expiredSessions, rejectedSessions와 storageFailures가 증가하는지 확인한다.
 
 Linux와 Node.js 24용이다. 브라우저 클라이언트와 실제 환경변수는 포함하지 않는다. 빈 디렉터리에 압축을 풀고 아래 명령을 순서대로 실행한다.
 

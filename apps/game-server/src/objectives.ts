@@ -59,7 +59,7 @@ export class Goals {
     } else if (mode === 'royale') {
       d.radius = Math.max(1, Math.ceil((38 * f.time) / (r.rules.seconds * HZ)))
       if (f.time % HZ === 0)
-        for (const p of alive) if (Math.hypot(p.x, p.z) > d.radius) r.damage(p, p, 35, false, 'zone')
+        for (const p of alive) if (Math.hypot(p.x, p.z) > d.radius) r.damage(p, p, 14, false, 'zone')
       const left = alive.filter((p) => p.hp)
       if (left.length <= 1 || !f.time) r.finish(left.length === 1 ? left[0].id : 0)
     } else {

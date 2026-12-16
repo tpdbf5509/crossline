@@ -1,0 +1,95 @@
+{
+  "users": 20,
+  "gateway": true,
+  "custom": true,
+  "fullRound": true,
+  "synchronizedResults": 20,
+  "shots": {
+    "sniper": 257,
+    "shotgun": 376
+  },
+  "seconds": 60,
+  "frames": 38380,
+  "bad": 0,
+  "disconnected": 0,
+  "rx": 6158.8655,
+  "tx": 1172.1469,
+  "rtt": {
+    "n": 2400,
+    "mean": 0.695,
+    "p95": 2.0439,
+    "p99": 6.3642,
+    "max": 18.8781,
+    "over": 1
+  },
+  "jitter": {
+    "n": 2380,
+    "mean": 0.6564,
+    "p95": 2.9157,
+    "p99": 8.617,
+    "max": 18.5567,
+    "over": 2
+  },
+  "memory": [
+    608.2806,
+    657.5636
+  ],
+  "warmupMs": 199.3839,
+  "ticks": 4163,
+  "dropped": 4,
+  "times": {
+    "n": 4163,
+    "mean": 0.9117,
+    "p95": 2.0533,
+    "p99": 5.4062,
+    "max": 104.6149,
+    "over": 8
+  },
+  "delays": {
+    "n": 4163,
+    "mean": 1.0056,
+    "p95": 1.2271,
+    "p99": 6.2514,
+    "max": 159.9097,
+    "over": 22
+  },
+  "loopP95": 10.9937,
+  "connections": 20,
+  "rooms": 2,
+  "duration": 60.0403,
+  "hz": 63.8737,
+  "cpuPercent": 11.6956,
+  "rssMB": 662.2822,
+  "objects": [
+    {
+      "players": 10,
+      "tick": 4163,
+      "score": [
+        4,
+        3
+      ],
+      "broken": 6,
+      "projectiles": 0
+    },
+    {
+      "players": 10,
+      "tick": 4163,
+      "score": [
+        8,
+        1
+      ],
+      "broken": 7,
+      "projectiles": 0
+    }
+  ],
+  "localAuth": {
+    "renewals": 20,
+    "expiredSessions": 0,
+    "rejectedSessions": 0,
+    "storageFailures": 0,
+    "matches": 2,
+    "players": 20,
+    "rewards": 0,
+    "settlements": 0
+  }
+}

@@ -16,6 +16,7 @@ type Sample = {
   snapshot: boolean
   playerMs: number
   moveMs: number
+  fireMs: number
   historyAndSnapshotMs: number
   binarySendMs: number
 }
@@ -29,6 +30,7 @@ export function profileTicks() {
   gc.observe({ entryTypes: ['gc'] })
   const step = Room.prototype.step
   const slowest: Sample[] = []
+  const firing: number[] = []
   const costs = [[], []] as number[][]
   let sample: Sample | undefined,
     number = 0,
@@ -38,6 +40,7 @@ export function profileTicks() {
     const s = sample
     const group = costs[Number(s.snapshot)]
     if (group.length < 120000) group.push(s.wallMs)
+    if (s.fireMs && firing.length < 120000) firing.push(s.fireMs)
     if (s.wallMs > budget) over++
     if (slowest.length < 12 || s.wallMs > slowest[11].wallMs) {
       slowest.push(s)
@@ -45,9 +48,10 @@ export function profileTicks() {
       slowest.length = Math.min(12, slowest.length)
     }
   }
-  // moveMs is a subset of playerMs. Binary send time belongs to the
+  // moveMs and fireMs are subsets of playerMs. Binary send time belongs to the
   // history/snapshot stage and excludes asynchronous socket flushing.
   const update = Room.prototype.update,
+    fire = Room.prototype.fire,
     move = Arena.prototype.move
   const advance = Goals.prototype.advance,
     send = WebSocket.prototype.send
@@ -57,6 +61,11 @@ export function profileTicks() {
     const at = performance.now()
     update.call(this, p, seat)
     if (active) active.playerMs += performance.now() - at
+  }
+  Room.prototype.fire = function (p, seat) {
+    const at = performance.now()
+    fire.call(this, p, seat)
+    if (active) active.fireMs += performance.now() - at
   }
   Arena.prototype.move = function (p, i, others) {
     const at = performance.now()
@@ -88,6 +97,7 @@ export function profileTicks() {
         snapshot: false,
         playerMs: 0,
         moveMs: 0,
+        fireMs: 0,
         historyAndSnapshotMs: 0,
         binarySendMs: 0,
       }
@@ -111,6 +121,7 @@ export function profileTicks() {
     WebSocket.prototype.send = send
     Arena.prototype.move = move
     Goals.prototype.advance = advance
+    Room.prototype.fire = fire
     Room.prototype.update = update
     Room.prototype.step = step
     save()
@@ -121,6 +132,7 @@ export function profileTicks() {
       over,
       withSnapshot: metrics(costs[1]),
       withoutSnapshot: metrics(costs[0]),
+      firePerActiveTick: metrics(firing),
       gc: metrics(intervals.map((e) => e.duration)),
       slowest: slowest.map(({ start, ...s }) => ({
         ...s,

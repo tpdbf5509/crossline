@@ -1,11 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import type { WebSocket } from 'ws'
-import { ready, spawn, Arena } from '../../packages/simulation/index.ts'
+import { ready, spawn, Arena, dir, pelletDirection } from '../../packages/simulation/index.ts'
 import { pack, unpack, decode, rows, snapshot, type Frame } from '../../packages/protocol/index.ts'
 import {
   Key as K,
   HZ,
+  HP,
   VERSION,
   defaults,
   idle,
@@ -83,7 +84,7 @@ test('authoritative fire cadence, torso TTK, respawn, reload and score', () => {
   const aim = -0.057
   tick(160, K.Fire | K.Ads, aim)
   assert.equal(p.ammo, 14)
-  assert.equal(q.hp, 10)
+  assert.equal(q.hp, 4)
   tick(1, K.Fire | K.Ads, aim)
   assert.equal(q.hp, 0)
   assert.equal(room.state.blue, 1)
@@ -96,7 +97,7 @@ test('authoritative fire cadence, torso TTK, respawn, reload and score', () => {
   assert.equal(p.ammo, 30)
   assert.equal(p.reserve, 103)
   tick(63)
-  assert.equal(q.hp, 250)
+  assert.equal(q.hp, HP)
   room.free()
 })
 for (const [index, w] of gear.entries())
@@ -105,7 +106,7 @@ for (const [index, w] of gear.entries())
     q.z = index >= 8 ? 22 : 19
     tick(1, K.Ads | K.Fire, -0.075)
     tick(35)
-    assert(q.hp < 250)
+    assert(q.hp < HP)
     if (w.mag) assert.equal(p.ammo, w.mag - 1)
     if (index === 7) assert(room.puddles.length > 0)
     if (index === 9) assert(q.vz < 0)
@@ -136,7 +137,7 @@ test('server refuses stale/future inputs and spectator actions', () => {
   assert(!room.accept(a, { ...idle(), seq: 1, ack: 800 }))
   room.accept(spec, { ...idle(), seq: 1, keys: K.Fire })
   tick(10)
-  assert.equal(q.hp, 250)
+  assert.equal(q.hp, HP)
   assert(!room.players.has(spec.id))
   room.free()
 })
@@ -208,7 +209,7 @@ for (const mode of ['dm', 'brawl', 'royale', 'device', 'control'] as const)
       }
       assert.equal(room.state.red, 1)
     } else {
-      room.damage(p, q, 250)
+      room.damage(p, q, HP)
       room.step(0)
     }
     assert.equal(room.state.phase, 2)
@@ -271,13 +272,13 @@ test('grabbing, releasing, throwable collision, spray and cleanup', () => {
   assert.equal(room.tools.carried(p)?.kind, 0)
   tick(1, K.Throw)
   tick(24)
-  assert(q.hp < 250)
+  assert(q.hp < HP)
   Object.assign(p, { x: 4, z: 23 })
-  Object.assign(q, { x: 4, z: 20, hp: 250, vz: 0 })
+  Object.assign(q, { x: 4, z: 20, hp: HP, vz: 0 })
   tick(1, K.Use)
   assert.equal(room.tools.carried(p)?.kind, 3)
   tick(1, K.Fire)
-  assert.equal(q.hp, 241)
+  assert.equal(q.hp, HP - 4)
   room.leave(a, 0)
   assert(!room.tools.carried(p))
   room.free()
@@ -289,13 +290,98 @@ test('server material rules apply a reduced hit through glass, not a solid wall'
   const a = room.seats.get(p.id)!
   room.accept(a, { ...idle(), seq: 1, keys: K.Ads | K.Fire, yaw: -Math.PI / 2 })
   room.step(0)
-  assert.equal(q.hp, 242)
+  assert.equal(q.hp, HP - 3)
   tick(14)
   p.z = 12
   q.z = 12
   room.history.clear()
   room.accept(a, { ...idle(), seq: a.seq + 1, keys: K.Ads | K.Fire, yaw: -Math.PI / 2 })
   room.step(0)
-  assert.equal(q.hp, 242)
+  assert.equal(q.hp, HP - 3)
   room.free()
+})
+
+test('100 HP, one direct sniper headshot, body survives, respawn restores full health', () => {
+  for (const head of [false, true]) {
+    const { room, p, q, tick } = duo(2)
+    try {
+      assert.equal(q.hp, 100)
+      q.z = 14
+      tick(1, K.Fire | K.Ads, head ? 0 : -0.065)
+      assert.equal(q.hp, head ? 0 : 30)
+      assert.equal(p.ammo, 4)
+      assert.equal(p.kills, Number(head))
+      if (head) {
+        tick(defaults.respawn * HZ)
+        assert.equal(q.hp, 100)
+      }
+    } finally {
+      room.free()
+    }
+  }
+})
+
+test('one shell produces nine distinct rays, one hit event and one close-range elimination', () => {
+  const { room, p, q, a, tick } = duo(3)
+  try {
+    const events: { type: string; amount: number; head: boolean }[] = []
+    a.socket!.send = (data) => {
+      if (typeof data === 'string') events.push(JSON.parse(data))
+    }
+    q.z = 20
+    const rays = new Set<string>()
+    const trace = room.trace.bind(room)
+    room.trace = (...args) => {
+      rays.add(JSON.stringify(args[2]))
+      return trace(...args)
+    }
+    tick(1, K.Fire | K.Ads, -0.16)
+    assert.equal(rays.size, 9)
+    assert.equal(events.filter((e) => e.type === 'shot').length, 1)
+    const hits = events.filter((e) => e.type === 'hit')
+    assert.equal(hits.length, 1)
+    assert.equal(hits[0].amount, 117)
+    assert.equal(hits[0].head, false)
+    assert.equal(q.hp, 0)
+    assert.equal(q.deaths, 1)
+    assert.equal(p.kills, 1)
+    assert.equal(room.state.blue, 1)
+    tick(gear[3].delay - 1, K.Fire)
+    assert.equal(p.ammo, gear[3].mag - 1)
+    tick(1, K.Fire)
+    assert.equal(p.ammo, gear[3].mag - 2)
+  } finally {
+    room.free()
+  }
+})
+
+test('shotgun spread and falloff reduce distant hits, solid walls stop the volley', () => {
+  const { room, p, q, a, tick } = duo(3)
+  try {
+    q.z = 14
+    tick(1, K.Fire | K.Ads, -0.065)
+    const loss = HP - q.hp
+    assert(loss > 0 && loss < 9 * gear[3].damage * 0.75)
+    tick(gear[3].delay)
+    Object.assign(p, { x: 13, z: 12 })
+    Object.assign(q, { x: 17, z: 12 })
+    room.history.clear()
+    room.accept(a, { ...idle(), seq: a.seq + 1, weapon: 3, keys: K.Ads | K.Fire, yaw: -Math.PI / 2 })
+    room.step(0)
+    assert.equal(p.ammo, gear[3].mag - 2)
+    assert.equal(q.hp, HP - loss)
+  } finally {
+    room.free()
+  }
+})
+
+test('pellet pattern stays normalized when the view rotates or tilts', () => {
+  for (const axis of [dir(0, -0.16), dir(1.2, 1.1), dir(-2, -1.5), { x: 0, y: 1, z: 0 }]) {
+    for (let i = 0; i < gear[3].pellets; i++) {
+      const { x, y, z } = pelletDirection(axis, i, gear[3].pellets)
+      assert(Math.abs(Math.hypot(x, y, z) - 1) < 1e-10)
+      const dot = x * axis.x + y * axis.y + z * axis.z
+      assert(Math.abs(dot - 1 / Math.hypot(1, i === 0 ? 0 : i % 2 ? 0.035 : 0.066)) < 1e-10)
+    }
+  }
 })

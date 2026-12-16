@@ -54,6 +54,9 @@ try {
   await p.click('#lock')
   await p.waitForFunction(() => document.pointerLockElement !== null)
   await p.waitForSelector('#ammo strong:not(:empty)')
+  assert.equal(await p.textContent('#hp strong'), '100')
+  assert.equal(await p.textContent('#hp small'), '/ 100')
+  assert.equal(await p.locator('#hp div').evaluate((el) => el.style.width), '100%')
   await p.screenshot({ path: 'test-results/arena-city.png' })
   await p.mouse.down({ button: 'right' })
   await p.waitForSelector('#scope')
@@ -61,13 +64,29 @@ try {
   await p.waitForFunction(() => Number(document.querySelector('#ammo strong')?.textContent) < 30)
   await p.mouse.up()
   await p.mouse.up({ button: 'right' })
+  for (const [key, name, ammo] of [
+    ['3', '저격총', 5],
+    ['4', '산탄총', 6],
+  ] as const) {
+    await p.keyboard.press(key)
+    await p.waitForFunction(
+      ([label, n]) =>
+        document.querySelector('#ammo span')?.textContent === label &&
+        Number(document.querySelector('#ammo strong')?.textContent) === n,
+      [name, ammo] as const,
+    )
+    await p.mouse.down()
+    await p.waitForFunction((n) => Number(document.querySelector('#ammo strong')?.textContent) < n, ammo)
+    await p.mouse.up()
+    assert.equal(await p.textContent('#ammo strong'), String(ammo - 1))
+  }
   await p.keyboard.press('Escape')
   await p.click('#leave')
   await p.waitForSelector('#playlist')
   assert.deepEqual(errors, [])
   console.log(
     cloud ? 'Cloud pending' : 'Static practice',
-    '5 maps, 4 skies, downtown at sunset, lobby, pointer lock, ADS, ammo and exit passed',
+    '5 maps, 4 skies, downtown at sunset, lobby, pointer lock, ADS, 100 HP, rifle, sniper, shotgun ammo and exit passed',
   )
 } finally {
   await b.close()

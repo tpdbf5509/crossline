@@ -59,8 +59,8 @@
 | COM-018 | 4 | 사물 공격 | apps/game-server/src/interaction.ts | tests/unit/sim.test.ts | 검증 완료 |
 | WPN-001 | 4.2 | 돌격소총 | packages/game-config/index.ts · apps/game-server/src/room.ts | tests/unit/sim.test.ts | 검증 완료 |
 | WPN-002 | 4.2 | 기관단총 | packages/game-config/index.ts · apps/game-server/src/room.ts | tests/unit/sim.test.ts | 검증 완료 |
-| WPN-003 | 4.2 | 저격총 | packages/game-config/index.ts · apps/game-server/src/room.ts | tests/unit/sim.test.ts | 검증 완료 |
-| WPN-004 | 4.2 | 산탄총 | packages/game-config/index.ts · apps/game-server/src/room.ts | tests/unit/sim.test.ts | 검증 완료 |
+| WPN-003 | 4.2 | 저격총 · 직접 헤드샷 100, 몸통 70 | packages/game-config/index.ts · apps/game-server/src/room.ts | tests/unit/sim.test.ts · tests/unit/motion.test.ts | 검증 완료 |
+| WPN-004 | 4.2 | 산탄총 · 탄약 1개당 9발, 근거리 몸통 전탄 117 | packages/simulation/index.ts · apps/game-server/src/room.ts · apps/web/src/view.ts | tests/unit/sim.test.ts · tests/unit/motion.test.ts · tests/e2e/practice.ts | 검증 완료 |
 | WPN-005 | 4.2 | 권총 | packages/game-config/index.ts · apps/game-server/src/room.ts | tests/unit/sim.test.ts | 검증 완료 |
 | WPN-006 | 4.2 | 미니건 | packages/game-config/index.ts · apps/game-server/src/room.ts | tests/unit/sim.test.ts | 검증 완료 |
 | WPN-007 | 4.2 | 로켓 발사기 | packages/game-config/index.ts · apps/game-server/src/room.ts | tests/unit/sim.test.ts | 검증 완료 |
@@ -233,7 +233,7 @@
 | HUD-002 | 9 | 상단 점수 | apps/web/src/play.ts | tests/e2e/run.ts | 구현 완료 |
 | HUD-003 | 9 | 남은 시간 | apps/web/src/play.ts | tests/e2e/run.ts | 구현 완료 |
 | HUD-004 | 9 | 나침반 | apps/web/src/play.ts | tests/e2e/run.ts · 사격장 캡처 | 검증 완료 |
-| HUD-005 | 9 | 체력 | apps/web/src/play.ts | tests/e2e/run.ts · 사격장 캡처 | 검증 완료 |
+| HUD-005 | 9 | 체력 · 시작 및 리스폰 100 | packages/game-config/index.ts · apps/web/src/main.ts · apps/web/src/play.ts | tests/unit/sim.test.ts · tests/e2e/practice.ts | 검증 완료 |
 | HUD-006 | 9 | 장착 무기 | apps/web/src/play.ts | tests/e2e/run.ts · 사격장 캡처 | 검증 완료 |
 | HUD-007 | 9 | 현재 탄약 | apps/web/src/play.ts | tests/e2e/run.ts · 사격장 캡처 | 검증 완료 |
 | HUD-008 | 9 | 예비 탄약 | apps/web/src/play.ts | tests/e2e/run.ts · 사격장 캡처 | 검증 완료 |
