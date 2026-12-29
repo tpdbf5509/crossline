@@ -1,6 +1,8 @@
 # 개발 배포 준비 기록
 
-## 0.1.10 · 공개 웹 상태
+현재 정적 호스팅은 [GitHub Pages](GITHUB_PAGES.md)다. 아래 Vercel 내용은 이전 배포 기록이다.
+
+## 0.1.10 · Vercel 상태
 
 - 배포 당시 [0ffb450](https://github.com/tpdbf5509/crossline/commit/0ffb450)의 정적 파일 158개가 Vercel과 일치했다. 운영 주소에서 HTML과 설정, 변경된 JS 3개가 HTTP 200이었다. 게임 서버와 인증 주소는 미설정이었다.
 - 2026-12-29 UTC 재확인 시 [운영 주소](https://crossline-multiplayer.vercel.app/)와 `/deployment.json` 모두 HTTP 402였다. 루트 오류 코드는 `DEPLOYMENT_DISABLED`였다. 비활성화 사유와 비용 발생 여부는 미확인이다.

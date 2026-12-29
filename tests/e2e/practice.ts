@@ -1,7 +1,9 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
-const cloud = process.argv.includes('--cloud')
+const pages = process.argv.includes('--pages')
+const root = pages ? '/crossline/' : '/'
+const cloud = pages || process.argv.includes('--cloud')
 const b = await chromium.launch({
   executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
   args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
@@ -13,19 +15,25 @@ try {
   p.on('pageerror', (e) => errors.push(e.message.slice(0, 80)))
   p.on('websocket', () => errors.push('unexpected socket'))
   await p.route('**/*', (r) => {
-    const { pathname, origin } = new URL(r.request().url())
-    if (origin !== 'https://practice.test' || !/^\/(assets\/)?[\w.-]*$/.test(pathname)) {
+    const url = new URL(r.request().url())
+    const origin = url.origin
+    const pathname = url.pathname.slice(root.length - 1)
+    if (
+      !url.pathname.startsWith(root) ||
+      origin !== 'https://practice.test' ||
+      !/^\/(assets\/)?[\w.-]*$/.test(pathname)
+    ) {
       errors.push('unexpected request')
       return r.abort()
     }
     return r.fulfill({
       path: resolve(
-        cloud ? 'apps/web/dist-cloud' : 'apps/web/dist-practice',
+        pages ? 'apps/web/dist-pages' : cloud ? 'apps/web/dist-cloud' : 'apps/web/dist-practice',
         pathname.slice(1) || 'index.html',
       ),
     })
   })
-  await p.goto('https://practice.test/')
+  await p.goto('https://practice.test' + root)
   if (cloud) {
     await p.waitForSelector('#status:text("전용 서버 준비 중")')
     assert(!(await p.isVisible('#create')) && !(await p.isVisible('#join')))

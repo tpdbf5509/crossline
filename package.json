@@ -11,6 +11,7 @@
     "packages/*"
   ],
   "scripts": {
+    "build:pages": "npm run check && node scripts/licenses.mjs && vite build apps/web --mode cloud --base /crossline/ --outDir dist-pages && node scripts/stage.ts --pages",
     "build:cloud": "npm run check && node scripts/licenses.mjs && vite build apps/web --mode cloud --outDir dist-cloud && node scripts/stage.ts",
     "build:practice": "npm run check && node scripts/licenses.mjs && vite build apps/web --mode practice --outDir dist-practice",
     "check": "tsc --noEmit",

@@ -41,7 +41,7 @@ async function load(renderer: T.WebGLRenderer) {
         ...furniture
           .filter((name) => !glbs.has(name))
           .map(async (name) => {
-            const { scene } = await loader.loadAsync('/' + name + '.glb')
+            const { scene } = await loader.loadAsync(import.meta.env.BASE_URL + name + '.glb')
             if (expired) return
             scene.updateMatrixWorld()
             glbs.set(name, scene)
@@ -49,7 +49,7 @@ async function load(renderer: T.WebGLRenderer) {
         ...['maple', 'terrazzo', 'canvas', 'masonry', 'roughness', 'grain']
           .filter((name) => !tiles[name])
           .map(async (name) => {
-            const map = await ktx.loadAsync('/' + name + '.ktx2')
+            const map = await ktx.loadAsync(import.meta.env.BASE_URL + name + '.ktx2')
             if (expired) {
               map.dispose()
               return

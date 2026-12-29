@@ -2,7 +2,7 @@ import { gameOrigin } from './gameOrigin.ts'
 import { deployment } from './deployment.ts'
 async function cloudSettings() {
   try {
-    const res = await fetch('/deployment.json', {
+    const res = await fetch(import.meta.env.BASE_URL + 'deployment.json', {
       cache: 'no-store',
       mode: 'same-origin',
       credentials: 'omit',

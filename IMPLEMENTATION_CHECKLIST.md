@@ -5,13 +5,14 @@
 ## 지금 가능한 플레이
 
 - **로컬 0.1.10**에서 시작과 리스폰 체력은 100이다. 저격총의 직접 헤드샷과 산탄총 9발의 근거리 피해를 개인 연습과 서버에서 확인했다. [변경 이력](CHANGELOG.md) · [20인 부하 측정](PERFORMANCE_REPORT.md)
-- [공개 웹](https://crossline-multiplayer.vercel.app/)은 0.1.10을 배포했지만 현재 HTTP 402로 접속할 수 없다. [기존 사격장](https://crossline-practice.vercel.app/)은 별도로 유지한다.
+- [GitHub Pages](https://tpdbf5509.github.io/crossline/)에서 개인 연습 빌드를 제공한다. [배포 절차](docs/GITHUB_PAGES.md)
+- [기존 Vercel 웹](https://crossline-multiplayer.vercel.app/)은 0.1.10을 배포했지만 현재 HTTP 402로 접속할 수 없다. [기존 사격장](https://crossline-practice.vercel.app/)은 별도로 유지한다.
 - **로컬 멀티플레이**는 2대2·5대5 초대, 팀 교환, 준비, 재접속, 방장 승계를 브라우저 두 개와 가상 참가자로 확인했다. [연결 시험](docs/measurements/cloud-0.1.9.txt)과 [회귀 시험 88건](docs/measurements/regression-0.1.10.txt)이 통과했다.
 - **인터넷 친구 경기는 미개통**이다. 전용 VM과 공인 WSS가 없고 Supabase 무료 프로젝트 두 개는 다른 서비스에서 사용 중이다. 실계정 저장과 실제 친구들의 경기 완주는 미검증이다.
 
 ## 다음 작업 순서
 
-먼저 [Vercel 상태](docs/DEPLOYMENT.md)를 확인한다. 유료 전환이나 운영 변경은 사전 승인을 받는다.
+새 정적 웹 주소는 GitHub Pages다. 기존 Vercel 프로젝트는 유지한다. 유료 전환이나 운영 변경은 사전 승인을 받는다.
 
 1. 계정 준비 전에는 프로토콜 v4의 20인 두 방 장시간 부하 시험과 순간 지연 분석을 진행할 수 있다. 0.1.10 세부 계측은 평균 63.93Hz, 최장 틱 50.83ms였다. [측정 조건](PERFORMANCE_REPORT.md)을 유지해 비교한다.
 2. 계정 준비 후 무료 한도와 한국 리전 가용성을 확인한다. 기존 서비스를 유지하면서 전용 Supabase 프로젝트와 VM을 확보한 뒤 [배포 절차](docs/DEPLOYMENT.md)에 따라 연결한다.
@@ -36,5 +37,5 @@
 | 18 UI·음향·리플레이 | 구현 중 | 튜토리얼, 전체 옵션, 고유 음원, 최종 연출·재생 |
 | 19 관리자 | 미구현 | 관리자 패키지 선언과 테이블만 있음 |
 | 20 QA | 구현 중 | TEST_PLAN.md의 미실시 목록 |
-| 21 공개 웹 | 구현 중 | 멀티플레이 웹 0.1.10 배포 후 HTTP 402 발생. 인터넷 멀티플레이 WSS·무료 한도·보안 검증 필요 |
+| 21 공개 웹 | 구현 중 | GitHub Pages 정적 빌드로 이전. 인터넷 멀티플레이 WSS·무료 한도·보안 검증 필요 |
 | 22 PC 패키지 | 미구현 | 웹 안정화 후 공용 프로토콜 검증 |
