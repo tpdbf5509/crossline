@@ -1,18 +1,18 @@
 # CROSSLINE · 로컬 멀티플레이 테스트 빌드
 
-[개발 지침](AGENTS.md) · [디자인 지침](DESIGN_GUIDE.md) · [현재 개발 진행서](IMPLEMENTATION_CHECKLIST.md) · [통합 기획서](docs/COMIC_FPS_GAME_DESIGN.md)
+[개발 지침](AGENTS.md) · [디자인 지침](DESIGN_GUIDE.md) · [현재 개발 진행서](IMPLEMENTATION_CHECKLIST.md) · [개발 기록](DEVELOPMENT_LOG.md) · [통합 기획서](docs/COMIC_FPS_GAME_DESIGN.md)
 
-## 0.1.10 · 로컬 전투 업데이트
+## 0.1.10 · 전투 업데이트
 
 기본 체력은 100이다. 저격총의 직접 헤드샷과 산탄총의 근거리 전탄 명중은 한 번에 상대를 처치한다. [세부 수치](CHANGELOG.md) · [검증 방법](TEST_PLAN.md)
 
-서버와 웹을 같은 버전으로 실행한다. 아래 공개 웹에는 이 변경이 반영되지 않았다.
+**2026-12-29 확인** · 공개 웹은 0.1.10 배포 후 현재 HTTP 402로 접속이 막혀 있다. [배포 기록](docs/DEPLOYMENT.md)을 참고한다. 로컬에서는 서버와 웹을 같은 버전으로 실행한다.
 
 ## 0.1.9 · 멀티플레이 웹 클라이언트
 
 [웹 열기](https://crossline-multiplayer.vercel.app/) · [클라우드 연결 순서](docs/DEPLOYMENT.md)
 
-현재 공개 주소는 전용 서버 연결을 기다리며 개인 사격장만 실행한다. 온라인 경기는 로컬 시험까지 진행했다. 기존 개인 연습 주소와 배포를 분리했다.
+0.1.9 배포 당시에는 전용 서버 연결을 기다리며 개인 사격장만 실행했다. 온라인 경기는 로컬 시험까지 진행했다. 기존 개인 연습 주소와 배포를 분리했다.
 
 [전용 서버 안내](docs/DEDICATED.md) · [서버만 설치](deploy/README.md) · [WSS 경기 측정](PERFORMANCE_REPORT.md)
 

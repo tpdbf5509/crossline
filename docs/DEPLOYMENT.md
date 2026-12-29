@@ -1,5 +1,11 @@
 # 개발 배포 준비 기록
 
+## 0.1.10 · 공개 웹 상태
+
+- 배포 당시 [0ffb450](https://github.com/tpdbf5509/crossline/commit/0ffb450)의 정적 파일 158개가 Vercel과 일치했다. 운영 주소에서 HTML과 설정, 변경된 JS 3개가 HTTP 200이었다. 게임 서버와 인증 주소는 미설정이었다.
+- 2026-12-29 UTC 재확인 시 [운영 주소](https://crossline-multiplayer.vercel.app/)와 `/deployment.json` 모두 HTTP 402였다. 루트 오류 코드는 `DEPLOYMENT_DISABLED`였다. 비활성화 사유와 비용 발생 여부는 미확인이다.
+- 다음에는 프로젝트 관리 화면의 비활성화 사유와 무료 한도를 확인한다. 복구 후 두 경로의 HTTP 200, 빌드 번호, 개인 연습 진입을 다시 검증한다. 공인 WSS와 실계정 연결은 별도 검증한다.
+
 ## 0.1.9 · 2026-12-14 · 클라이언트 배포와 남은 연결
 
 [멀티플레이 웹](https://crossline-multiplayer.vercel.app/)은 기존 [사격장](https://crossline-practice.vercel.app/)과 별도 Vercel 프로젝트다. HTTPS 주소가 있어도 전용 게임 서버는 별도로 필요하다. 현재 deployment.json은 두 주소 모두 null이고 개인 연습만 열린다. 배포 READY와 158개 파일의 SHA-1 일치, Vercel 커넥터를 통한 [11개 경로 HTTP 200](measurements/vercel-0.1.9.json)을 확인했다. 비로그인 외부 회선은 추가 검증한다.
